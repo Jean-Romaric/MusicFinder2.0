@@ -17,7 +17,7 @@ export default function Home() {
 
     <div className="h-dvh md:h-screen bg-[url('/background2.jpg')] bg-center bg-cover ">
 
-      <div className="boxMusik flex w-80 mt-20 mx-auto relative md:w-100">
+      <div className="boxMusik flex w-80 mt-16 md:mt-20 mx-auto relative md:w-100 ">
         <div className="musikPlayer w-280 h-150 px-3  rounded-lg backdrop-blur-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]  pt-4">
           <div className="imgSong flex items-center justify-center rounded-full w-48 h-48 mx-auto bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)] ">
             <img src="https://www.dropbox.com/s/xxmwcz14hkn7iwl/happier.png?raw=1" alt=""
