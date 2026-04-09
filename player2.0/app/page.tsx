@@ -15,7 +15,7 @@ export default function Home() {
 
   return (
 
-    <div className=" h-screen bg-[url('/background2.jpg')] bg-center bg-cover ">
+    <div className="h-dvh md:h-screen bg-[url('/background2.jpg')] bg-center bg-cover ">
 
       <div className="boxMusik flex w-90 mt-20 mx-auto relative md:w-100">
         <div className="musikPlayer w-280 h-150 px-3  rounded-lg backdrop-blur-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]  pt-4">
