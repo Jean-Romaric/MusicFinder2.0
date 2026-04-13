@@ -14,20 +14,6 @@ export default function ToggleComponent() {
 
 
 
-  function togglePlay() {
-  const audio = audioRef.current;
-
-  if (!isPlay) {
-    audio.src = "https://www.dropbox.com/s/zp1xfir101y4sc3/happier.mp3?raw=1";
-    audio.play();
-    setIsPlay(true);
-  } else {
-    audio.pause();
-    setIsPlay(false);
-  }
-}
-
-
   return (
     <button onClick={toggle}>
       {isOn ? 'ON' : 'OFF'}

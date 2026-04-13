@@ -37,7 +37,9 @@ export default function Home() {
 }
 
   function pause(){
-    audioRef.current.pause();
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
   }
 
 
