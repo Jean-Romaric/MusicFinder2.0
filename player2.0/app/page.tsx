@@ -17,12 +17,14 @@ export default function Home() {
 
   const [isPlay, setIsPlay] = useState(false);
 
-  let audioRef = useRef(null);
+  let audioRef = useRef<HTMLAudioElement>(null);
 
   //console.log(songs[0]);
 
    function togglePlay() {
   const audio = audioRef.current;
+
+  if (!audio) return;
 
   if (!isPlay) {
     audio.src = "https://www.dropbox.com/s/zp1xfir101y4sc3/happier.mp3?raw=1";
