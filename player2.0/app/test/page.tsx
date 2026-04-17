@@ -1,22 +1,17 @@
-"use client";
+import { useEffect } from "react";
 
-import React, { useState } from 'react';
+export default function Home() {
 
-export default function ToggleComponent() {
-  // Initialize with false
-  const [isOn, setIsOn] = useState(false);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      console.log("tick");
+    }, 1000);
 
-  // Directly set to a specific value
-  const turnOn = () => setIsOn(true);
-  
-  // Toggle the value (negation)
-  const toggle = () => setIsOn(prev => !prev);
+    return () => {
+      clearInterval(timer);
+      console.log("cleanup");
+    };
+  }, []);
 
-
-
-  return (
-    <button onClick={toggle}>
-      {isOn ? 'ON' : 'OFF'}
-    </button>
-  );
+  return <h1>Timer</h1>;
 }
