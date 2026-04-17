@@ -21,7 +21,7 @@ function DataFetcher() {
         // 3. Mettre à jour l'état
         setData(result);
       } catch (error) {
-        setError(error.message);
+       // setError(error.message);
       } finally {
         setLoading(false);
       }
