@@ -13,13 +13,52 @@ import React, { useEffect, useRef, useState } from 'react';
 config.autoAddCss = false
 
 export default function Home() {
+  //2 quand musik fini passé a autre musik
+
+  //1 pausé a instant "commençé play au debu du pause
+
   const [isPlay, setIsPlay] = useState(false);
-  const [isChange, setIsChange] = useState(false);
-  let audioRef = useRef<HTMLAudioElement>(null);
-  let imgRef = useRef<HTMLImageElement>(null)
+  const [isChange, setIsChange] = useState(false);//[react lie le code du haut vers le bas]
+  let audioRef = useRef<HTMLAudioElement>(null); //l’élément <audio> n’existe pas encore au moment où React exécute le code
+  let imgRef = useRef<HTMLImageElement>(null)   //React crée le DOM
+  //<audio ref={audioRef} />, “ok, je vais attacher cet élément à audioRef”
+  //audioRef equivaut mtn a l'element audio
   let titleRef = useRef<HTMLHeadingElement>(null);
-  let artistRef = useRef<HTMLParagraphElement>(null);
+  let artistRef = useRef<HTMLParagraphElement>(null);//valeur de depart dois etre null pour les elements
   const [index, setIndex] = useState(0);
+
+
+ 
+
+
+ function togglePlay(music: number) {
+  const audio = audioRef.current;
+  const img = imgRef.current;
+  const title = titleRef.current;
+  const artist = artistRef.current;
+
+  if (!audio || !img || !title || !artist) return;
+
+  //  Charger la musique seulement si elle a changé
+  if (audio.src !== songs[music].link) {
+    audio.src = songs[music].link;
+    img.src = songs[music].image;
+    title.textContent = songs[music].name;
+    artist.textContent = songs[music].artists;
+  }
+
+  if (audio.paused) { //true
+    //reprend là où ça s'est arrêté
+    audio.play();
+    setIsPlay(true);
+  } else {
+    //pause
+    audio.pause();
+    setIsPlay(false);
+  }
+}
+
+
 
 
   function changeSong(step: number, e: React.MouseEvent<HTMLButtonElement>) {
@@ -39,29 +78,108 @@ export default function Home() {
     artist.textContent = songs[newIndex].artists;
     audio.play();
     setIsPlay(true)
+    //console.log(audio.ended);
+
   }
 
-  console.log("hors de functions index", index);
 
 
-  function togglePlay(music: number) { //onClick={() => togglePlay(index)}
-    const audio = audioRef.current;
-    const img = imgRef.current;
-    const title = titleRef.current;//h1
-    const artist = artistRef.current;//p
-    if (!audio || !img || !title || !artist) return;
-    if (!isPlay) {
-      audio.src = songs[music].link;
-      img.src = songs[music].image;
-      title.textContent = songs[music].name; // textContent pour ecrire dans le contenu
-      artist.textContent = songs[music].artists;
-      audio.play();
-      setIsPlay(true);
-    } else {
-      audio.pause();
-      setIsPlay(false);
+
+  useEffect(() => {
+    function togglePlay() {
+      const audio = audioRef.current;
+      if (!audio) return;
+
+      audio.src = songs[index].link;
+
+      audio.play()
+        .then(() => setIsPlay(true))
+        .catch(() => setIsPlay(false));
     }
-  }
+
+    togglePlay
+
+  }, []);
+
+  /* useEffect(() => {
+     // 1. Logique de l'effet (ex: appel API, souscription)
+   function autoPlay(){
+ 
+ 
+     let audio = audioRef.current;
+ 
+     if (!audio) return;
+     audio.src = songs[index].link
+     audio.play();
+     setIsPlay(true);
+ 
+     //console.log(audioRef.current)
+     }
+ 
+     autoPlay();
+ 
+     return () => {
+       // 2. Fonction de nettoyage (cleanup) - Optionnelle (clearInterval...)
+       // S'exécute avant le prochain effet ou au démontage du composant
+       console.log("Nettoyage de l'effet");
+     };
+   }, [index]);*/
+
+  //console.log("hors de functions index", index);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  /*useEffect(() => {
+    // 1. Logique de l'effet (ex: appel API, souscription)
+    // console.log("Effet exécuté");
+    // console.log("fin Musik", audioRef.current.ended);
+
+    //togglePlay;
+
+
+
+   // console.log("audioElement hors de function:", audioRef.current.ended)
+
+    //if(!audioRef.current.ended){
+    //setIsPlay(false);
+    //}
+
+
+    //const audio = audioRef.current;
+    //if (!audio) return
+    //let musikEnd = audio.ended
+
+
+    return () => {
+      // 2. Fonction de nettoyage (cleanup) - Optionnelle (clearInterval...)
+      // S'exécute avant le prochain effet ou au démontage du composant
+      console.log("Nettoyage de l'effet");
+    };
+  }, []);*/
+
 
 
 
