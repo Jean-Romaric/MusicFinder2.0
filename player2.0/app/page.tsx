@@ -14,9 +14,7 @@ config.autoAddCss = false
 
 export default function Home() {
   //2 quand musik fini passé a autre musik
-
   //1 pausé a instant "commençé play au debu du pause
-
   const [isPlay, setIsPlay] = useState(false);
   const [isChange, setIsChange] = useState(false);//[react lie le code du haut vers le bas]
   let audioRef = useRef<HTMLAudioElement>(null); //l’élément <audio> n’existe pas encore au moment où React exécute le code
@@ -25,10 +23,10 @@ export default function Home() {
   //audioRef equivaut mtn a l'element audio
   let titleRef = useRef<HTMLHeadingElement>(null);
   let artistRef = useRef<HTMLParagraphElement>(null);//valeur de depart dois etre null pour les elements
+  let inputRef = useRef<HTMLInputElement>(null);
   const [index, setIndex] = useState(0);
-
-
- 
+  const [valeur, setIsValeur] = useState(0);
+  const [progress, setProgress] = useState(0);
 
 
  function togglePlay(music: number) {
@@ -39,27 +37,25 @@ export default function Home() {
 
   if (!audio || !img || !title || !artist) return;
 
-  //  Charger la musique seulement si elle a changé
-  if (audio.src !== songs[music].link) {
+  if (audio.src !== songs[music].link) {// pour le premier click vrai 
     audio.src = songs[music].link;
     img.src = songs[music].image;
     title.textContent = songs[music].name;
     artist.textContent = songs[music].artists;
+
   }
 
-  if (audio.paused) { //true
+  if (audio.paused) { //paused = true (avant play), il indique l'etat actuel de la musique.
     //reprend là où ça s'est arrêté
-    audio.play();
+    audio.play().catch(err => console.log(err));
     setIsPlay(true);
   } else {
-    //pause
     audio.pause();
     setIsPlay(false);
   }
 }
 
-
-
+console.log("Rendu");
 
   function changeSong(step: number, e: React.MouseEvent<HTMLButtonElement>) {
     const newIndex = (index + step + songs.length) % songs.length;
@@ -76,56 +72,84 @@ export default function Home() {
     img.src = songs[newIndex].image;
     title.textContent = songs[newIndex].name; // textContent pour ecrire dans le contenu
     artist.textContent = songs[newIndex].artists;
-    audio.play();
+    audio.play().catch(err => console.log(err));
     setIsPlay(true)
     //console.log(audio.ended);
-
   }
 
+ useEffect(() => {
+   // 1. Logique de l'effet (ex: appel API, souscription)
+   console.log("useEffect_01")
+
+   const audio = audioRef.current;
+   if (!audio) return;
+
+   const handleEnded = () => {
+     const newIndex = (index + 1) % songs.length;
+     setIndex(newIndex);
+     togglePlay(newIndex);
+   };
+
+   audio.addEventListener('ended', handleEnded);
+
+   return () => {
+     // 2. Fonction de nettoyage (cleanup) - Optionnelle (clearInterval...)
+     // S'exécute avant le prochain effet ou au démontage du composant
+     audio.removeEventListener('ended', handleEnded);
+     console.log("Nettoyage de l'useEffect_01");
+   };
+ }, [index]);
 
 
 
-  useEffect(() => {
-    function togglePlay() {
-      const audio = audioRef.current;
-      if (!audio) return;
 
-      audio.src = songs[index].link;
+ useEffect(() => {
+  const audio = audioRef.current;
+  if (!audio) return;
 
-      audio.play()
-        .then(() => setIsPlay(true))
-        .catch(() => setIsPlay(false));
-    }
+  const updateProgress = () => {
+    const percent = (audio.currentTime / audio.duration) * 100;
+    setProgress(percent || 0);
+  };
 
-    togglePlay
+  audio.addEventListener("timeupdate", updateProgress);
 
-  }, []);
+  return () => {
+    audio.removeEventListener("timeupdate", updateProgress);
+  };
+}, []);//On ajoute l’écouteur une seule fois 
 
-  /* useEffect(() => {
-     // 1. Logique de l'effet (ex: appel API, souscription)
-   function autoPlay(){
- 
- 
-     let audio = audioRef.current;
- 
-     if (!audio) return;
-     audio.src = songs[index].link
-     audio.play();
-     setIsPlay(true);
- 
-     //console.log(audioRef.current)
-     }
- 
-     autoPlay();
- 
-     return () => {
-       // 2. Fonction de nettoyage (cleanup) - Optionnelle (clearInterval...)
-       // S'exécute avant le prochain effet ou au démontage du composant
-       console.log("Nettoyage de l'effet");
-     };
-   }, [index]);*/
 
-  //console.log("hors de functions index", index);
+const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const audio = audioRef.current;
+  if (!audio) return;
+
+  const value = Number(e.target.value);
+  audio.currentTime = (value / 100) * audio.duration;
+  setProgress(value);
+};
+
+ /* useEffect(() => {
+  setIsValeur(valeur + 1)
+  console.log(valeur);
+  console.log("Effet exécuté à chaque rendu");
+});*/
+
+
+/*useEffect(() => {
+   setIsValeur(valeur + 1)
+  console.log(valeur);
+  console.log("Effet exécuté au montage uniquement");
+}, []);*/
+
+
+
+/*useEffect(() => {
+  setIsValeur(valeur + 1)
+  console.log(valeur);
+  console.log("Le index a changé :", index);//mais garde la valeur de depart a chaque fois
+}, [index]); // S'exécute uniquement si 'total' change
+*/
 
 
 
@@ -207,10 +231,10 @@ export default function Home() {
               <span className="endMusik ml-auto">00:00</span>
             </div>
 
-            <input type="range" id="progressMusik" name="null" min="0" max="100" step="1" value="90"
+            <input type="range" id="progressMusik" name="null" min="0" max="100" step="1" value={progress}  onChange={handleChange}
               className="block w-full h-2 bg-gray-200 rounded-lg
               cursor-pointer accent-blue-500                                                                                                                                        
-              " />
+              " ref = {inputRef} />
           </div>
           <div className="buttonsMusik flex justify-evenly mt-5 ">
             <button className="backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(-1, e)}><FontAwesomeIcon icon={faBackward} /></button>
