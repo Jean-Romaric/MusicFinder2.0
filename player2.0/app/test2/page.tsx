@@ -5,7 +5,8 @@ export default function Counter() {
   const [compter, setCompter] = useState(0);
   const ref = useRef(0);
 
-  console.log("ff:"+ compter);
+  //console.log("ff:"+ compter);
+  console.log("render");
 
   function incrementer() {
     ref.current += 1;        // update immédiate
