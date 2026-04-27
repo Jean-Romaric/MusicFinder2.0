@@ -140,20 +140,6 @@ export default function Home() {
     if (!audio) return;
     //console.log(audio.duration)
     const handleTimeEnd = () => {
-      let duré = audio.duration;
-      let min = duré / 60;
-      let sec = duré % 60;
-      setTotalTimeM(`0${Math.floor(min)}:${Math.floor(sec)}`)
-    }
-    audio.addEventListener("loadedmetadata", handleTimeEnd);
-
-
-
-
-
-    const handleChange = () => {
-      
-
       const formatTime = (time) => {
         let min = Math.floor(time / 60);
         let sec = Math.floor(time % 60);
@@ -163,10 +149,24 @@ export default function Home() {
 
         return `${min}:${sec}`;
       };
+      setTotalTimeM(formatTime(audio.duration))
+    }
+    audio.addEventListener("loadedmetadata", handleTimeEnd);
 
+
+
+
+
+    const handleChange = () => {
+      const formatTime = (time: number) => {
+        let min: number = Math.floor(time / 60);
+        let sec = Math.floor(time % 60);
+        min = min < 10 ? `0${min}` : min;
+        sec = sec < 10 ? `0${sec}` : sec;
+
+        return `${min}:${sec}`;
+      };
       setCurrentTimeM(formatTime(audio.currentTime))
-
-
     }
     audio.addEventListener("timeupdate", handleChange);
 
