@@ -140,7 +140,7 @@ export default function Home() {
     if (!audio) return;
     //console.log(audio.duration)
     const handleTimeEnd = () => {
-      const formatTime = (time) => {
+      const formatTime = (time:number) => {
         let min = Math.floor(time / 60);
         let sec = Math.floor(time % 60);
 
