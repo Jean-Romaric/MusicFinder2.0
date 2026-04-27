@@ -9,7 +9,8 @@ import { faForward } from '@fortawesome/free-solid-svg-icons';
 import { faBackward } from '@fortawesome/free-solid-svg-icons';
 import { faMicrophone } from '@fortawesome/free-solid-svg-icons';
 import songs from "@/public/songs.json";
-import React, { useEffect, useRef, useState } from 'react';
+import React, { use, useEffect, useRef, useState } from 'react';
+import { a } from "framer-motion/client";
 config.autoAddCss = false
 
 export default function Home() {
@@ -22,8 +23,13 @@ export default function Home() {
   let titleRef = useRef<HTMLHeadingElement>(null);
   let artistRef = useRef<HTMLParagraphElement>(null);//valeur de depart dois etre null pour les elements
   let inputRef = useRef<HTMLInputElement>(null);
+  //let endMusik = useRef<HTMLSpanElement>(null);
+
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [totalTimeM, setTotalTimeM] = useState("00:00");
+  const [currentTimeM, setCurrentTimeM] = useState("00:00")
+
 
 
   function togglePlay(music: number) {
@@ -72,13 +78,14 @@ export default function Home() {
     setIsPlay(true)
   }
 
+  // Effet pr jouer la musique suivante automatiquement à la fin de la musique actuelle
   useEffect(() => {
     // 1. Logique de l'effet (ex: appel API, souscription)
 
     console.log("useEffect_01")
-                                //index est initialisé à 0
-                                //  Ce useEffect est exécuté pr la 1ére fs au montage et les autres fs que index change
-                              //À chaque fois que index change → le useEffect se relance
+    //index est initialisé à 0
+    //  Ce useEffect est exécuté pr la 1ére fs au montage et les autres fs que index change
+    //À chaque fois que index change → le useEffect se relance
     const audio = audioRef.current;
     if (!audio) return;
 
@@ -86,11 +93,9 @@ export default function Home() {
       const newIndex = (index + 1) % songs.length;
       setIndex(newIndex);
       togglePlay(newIndex);
-    };   ///La musique se termine handleEnded s'exécute.
+    };           ///La musique se termine handleEnded s'exécute.
 
     audio.addEventListener('ended', handleEnded);
-
-    
 
     return () => {
       // 2. Fonction de nettoyage (cleanup) - Optionnelle (clearInterval...)
@@ -100,9 +105,7 @@ export default function Home() {
     };
   }, [index]);
 
-
-
-
+  //Slide de progression de la musique
   useEffect(() => {// console.log("Effet exécuté au montage uniquement");
     const audio = audioRef.current;
     if (!audio) return;
@@ -120,7 +123,7 @@ export default function Home() {
     };
   }, []);//On ajoute l’écouteur une seule fois 
 
-
+  //Modificateur de position du slider
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -129,6 +132,53 @@ export default function Home() {
     audio.currentTime = (value / 100) * audio.duration;//transformer une position en % (0 → 100) en secondes réelles dans la musique
     setProgress(value); //mettre à jour l’état React progress avec la nouvelle valeur
   };
+
+
+  
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return; 
+    //console.log(audio.duration)
+    const handleTimeEnd = () => {
+      let duré = audio.duration;
+      let min = duré/60;
+      let sec = duré % 60;
+      setTotalTimeM(`0${Math.floor(min)}:${Math.floor(sec)}`)
+    }
+    audio.addEventListener("loadedmetadata", handleTimeEnd);
+
+
+
+
+
+    const handleChange = () =>{
+      let duré = audio.currentTime ;
+      let min = duré/60;
+      let sec = duré % 60; 
+      
+
+      if(Math.floor(min) < 10) {
+
+        console.log("azerty")
+
+      }
+      setCurrentTimeM(`${Math.floor(min)}:${Math.floor(sec)}`)
+    }
+    audio.addEventListener("timeupdate", handleChange);
+
+
+
+    return () =>{
+      audio.removeEventListener("loadedmetadata", handleTimeEnd);
+      audio.removeEventListener("timeupdate", handleChange)
+    }
+  }, [index]); // S'exécute uniquement si 'total' change
+  
+
+
+
+
+
 
   /* useEffect(() => {
    setIsValeur(valeur + 1)
@@ -205,17 +255,17 @@ export default function Home() {
 
           <div className="evolutionMusik ">
             <div className="timeMusik flex mb-2">
-              <span className="startMusik" >00:00</span>
-              <span className="endMusik ml-auto">00:00</span>
+              <span className="startMusik" >{currentTimeM}</span>
+              <span className="endMusik ml-auto">{totalTimeM}</span>
             </div>
 
             <input type="range" id="progressMusik" name="null"
-             min="0" 
-             max="100" 
-             step="1" 
-             value={progress}//
-             onChange={handleChange}
-             className="block w-full h-2 bg-gray-200 rounded-lg
+              min="0"
+              max="100"
+              step="1"
+              value={progress}//
+              onChange={handleChange}
+              className="block w-full h-2 bg-gray-200 rounded-lg
              cursor-pointer accent-blue-500                                                                                                                                        
              "ref={inputRef} />
           </div>
