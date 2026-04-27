@@ -140,16 +140,17 @@ export default function Home() {
     if (!audio) return;
     //console.log(audio.duration)
     const handleTimeEnd = () => {
+
       const formatTime = (time:number) => {
-        let min = Math.floor(time / 60);
-        let sec = Math.floor(time % 60);
-
-        min = min < 10 ? `0${min}` : min;
-        sec = sec < 10 ? `0${sec}` : sec;
-
-        return `${min}:${sec}`;
+        let minNum = Math.floor(time / 60);
+        let secNum = Math.floor(time % 60);
+        let minStr = minNum < 10 ? `0${minNum}` : minNum.toString();
+        let secStr = secNum < 10 ? `0${secNum}` : secNum.toString();
+        return `${minStr}:${secStr}`;
       };
       setTotalTimeM(formatTime(audio.duration))
+
+      
     }
     audio.addEventListener("loadedmetadata", handleTimeEnd);
 
@@ -159,12 +160,11 @@ export default function Home() {
 
     const handleChange = () => {
       const formatTime = (time: number) => {
-        let min: number = Math.floor(time / 60);
-        let sec = Math.floor(time % 60);
-        min = min < 10 ? `0${min}` : min;
-        sec = sec < 10 ? `0${sec}` : sec;
-
-        return `${min}:${sec}`;
+        let minNum = Math.floor(time / 60);
+        let secNum = Math.floor(time % 60);
+        let minStr = minNum < 10 ? `0${minNum}` : minNum.toString();
+        let secStr = secNum < 10 ? `0${secNum}` : secNum.toString();
+        return `${minStr}:${secStr}`;
       };
       setCurrentTimeM(formatTime(audio.currentTime))
     }
