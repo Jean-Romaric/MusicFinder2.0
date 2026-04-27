@@ -134,14 +134,14 @@ export default function Home() {
   };
 
 
-  
+
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio) return; 
+    if (!audio) return;
     //console.log(audio.duration)
     const handleTimeEnd = () => {
       let duré = audio.duration;
-      let min = duré/60;
+      let min = duré / 60;
       let sec = duré % 60;
       setTotalTimeM(`0${Math.floor(min)}:${Math.floor(sec)}`)
     }
@@ -151,29 +151,33 @@ export default function Home() {
 
 
 
-    const handleChange = () =>{
-      let duré = audio.currentTime ;
-      let min = duré/60;
-      let sec = duré % 60; 
+    const handleChange = () => {
       
 
-      if(Math.floor(min) < 10) {
+      const formatTime = (time) => {
+        let min = Math.floor(time / 60);
+        let sec = Math.floor(time % 60);
 
-        console.log("azerty")
+        min = min < 10 ? `0${min}` : min;
+        sec = sec < 10 ? `0${sec}` : sec;
 
-      }
-      setCurrentTimeM(`${Math.floor(min)}:${Math.floor(sec)}`)
+        return `${min}:${sec}`;
+      };
+
+      setCurrentTimeM(formatTime(audio.currentTime))
+
+
     }
     audio.addEventListener("timeupdate", handleChange);
 
 
 
-    return () =>{
+    return () => {
       audio.removeEventListener("loadedmetadata", handleTimeEnd);
       audio.removeEventListener("timeupdate", handleChange)
     }
   }, [index]); // S'exécute uniquement si 'total' change
-  
+
 
 
 
