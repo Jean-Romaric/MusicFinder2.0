@@ -8,7 +8,7 @@ import { faPause } from '@fortawesome/free-solid-svg-icons';
 import { faForward } from '@fortawesome/free-solid-svg-icons';
 import { faBackward } from '@fortawesome/free-solid-svg-icons';
 import { faMicrophone } from '@fortawesome/free-solid-svg-icons';
-import songs from "@/public/songs.json";
+import {songs} from "@/data/songs";
 import React, { use, useEffect, useRef, useState } from 'react';
 import { a } from "framer-motion/client";
 config.autoAddCss = false
@@ -40,11 +40,18 @@ export default function Home() {
 
     if (!audio || !img || !title || !artist) return;
 
-    if (audio.src !== songs[music].link) {// pour le premier click vrai 
+    //console.log('src:', audio.src);
+
+    if(audio.src == "http://localhost:3000/null"){
       audio.src = songs[music].link;
-      img.src = songs[music].image;
-      title.textContent = songs[music].name;
-      artist.textContent = songs[music].artists;
+    }
+
+     //console.log(songs[music].link);
+     //audio.src = songs[music].link;
+
+
+   if (index !== music) {//  {/*Voici  } // chagement automatique crée un probleme sans ça.
+      audio.src = songs[music].link;
     }
 
     if (audio.paused) { //paused = true (avant play), il indique l'etat actuel de la musique.
@@ -72,8 +79,8 @@ export default function Home() {
     if (!audio || !img || !title || !artist) return;
     audio.src = songs[newIndex].link;
     img.src = songs[newIndex].image;
-    title.textContent = songs[newIndex].name; // textContent pour ecrire dans le contenu
-    artist.textContent = songs[newIndex].artists;
+   /* title.textContent = songs[newIndex].name; // textContent pour ecrire dans le contenu
+    artist.textContent = songs[newIndex].artists;*/
     audio.play().catch(err => console.log(err));
     setIsPlay(true)
   }
@@ -113,7 +120,7 @@ export default function Home() {
     const updateProgress = () => {
       const percent = (audio.currentTime / audio.duration) * 100;
       setProgress(percent || 0);
-      console.log("appel de function updateProgress a chaque instant lorsque le music evolue (timeupdate)");
+      console.log("appel de function updateProgress a chaque instant lorsque la music evolue (timeupdate)");
     };
 
     audio.addEventListener("timeupdate", updateProgress);
@@ -251,7 +258,7 @@ export default function Home() {
           rounded-lg backdrop-blur-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]
             pt-4 `}>
           <div className="imgSong flex items-center justify-center rounded-full w-48 h-48 mx-auto bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)] ">
-            <img src={songs[index].image} alt=""
+            <img src={songs[index].image} alt={songs[index].name}
               className={` rounded-full w-45 h-45 ${isPlay ? "animate-spin [animation-duration:7000ms]" : ""}`}
               ref={imgRef}
             />{/*Animation de rotation "animate-spin [animation-duration:7000ms]" */}
