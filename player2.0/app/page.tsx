@@ -16,6 +16,12 @@ import { a } from "framer-motion/client";
 config.autoAddCss = false
 
 export default function Home() {
+
+  type CSSVars = React.CSSProperties & {
+    '--i': string;
+  };
+
+
   const [isPlay, setIsPlay] = useState(false);
   //[react lie le code du haut vers le bas]
   let audioRef = useRef<HTMLAudioElement>(null); //l’élément <audio> n’existe pas encore au moment où React exécute le code
@@ -195,7 +201,7 @@ export default function Home() {
     setSearchingSong(!searchingSong);
     console.log('Dans la function', searchingSong)
   };
-    console.log('Hors la function', searchingSong)
+  console.log('Hors la function', searchingSong)
 
 
 
@@ -317,14 +323,14 @@ export default function Home() {
           </div>
         </div>
 
-        <button 
-         className="
+        <button
+          className="
         searchMusik flex justify-center 
         items-center w-8 h-10 bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)]
           text-2xl rounded-full absolute
            cursor-pointer animate-pulse
             "
-            
+
           onClick={searchSong}>{/*a ajouter disabled={true} q button  quand rcherche en cours*/}
           <FontAwesomeIcon icon={faMicrophone} />{/*Anination de recherche "animate-pulse" */}
         </button>
@@ -332,25 +338,25 @@ export default function Home() {
         h-50 rounded-lg text-lg  absolute cursor-pointer left-14  top-30  
         p-5  backdrop-blur-xl flex-col md:left-24 ${searchingSong ? "" : " hidden"}`}>
           <p className=" font-[Roboto]">Recheche en cours...</p>
-          <p className= {` hidden font-[Roboto]  ${songNotFound? "" : "hidden"}`}> {/*not found [hidden]*/}
-          Aucune musique trouve</p>
+          <p className={` hidden font-[Roboto]  ${songNotFound ? "" : "hidden"}`}> {/*not found [hidden]*/}
+            Aucune musique trouve</p>
 
-          <div className= {`w-full flex flex-col items-center justify-center   ${searchingSong ? "" : "hidden"}`}  >
+          <div className={`w-full flex flex-col items-center justify-center   ${searchingSong ? "" : "hidden"}`}  >
             <div className=" flex flex-row gap-x-2 items-center justify-center ">
-              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.1s' }}></div>
-              <div className="wave rounded-full w-2 h-15 bg-blue-500" style={{ '--i': '.2s' }}></div>
-              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.4s' }}></div>
-              <div className="wave rounded-full w-2 h-11 bg-blue-500" style={{ '--i': '.7s' }}></div>
-              <div className="wave rounded-full w-2 h-23 bg-blue-500" style={{ '--i': '.6s' }}></div>
-              <div className="wave rounded-full w-2 h-35 bg-blue-500" style={{ '--i': '.5s' }}></div>
-              <div className="wave rounded-full w-2 h-23 bg-blue-500" style={{ '--i': '.6s' }}></div>
-              <div className="wave rounded-full w-2 h-11 bg-blue-500" style={{ '--i': '.7s' }}></div>
-              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.4s' }}></div>
-              <div className="wave rounded-full w-2 h-15 bg-blue-500" style={{ '--i': '.2s' }}></div>
-              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.1s' }}></div>
+              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.1s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-15 bg-blue-500" style={ { '--i': '.2s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={ { '--i': '.4s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-11 bg-blue-500" style={ { '--i': '.7s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-23 bg-blue-500" style={ { '--i': '.6s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-35 bg-blue-500" style={ { '--i': '.5s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-23 bg-blue-500" style={ { '--i': '.6s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-11 bg-blue-500" style={ { '--i': '.7s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={ { '--i': '.4s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-15 bg-blue-500" style={ { '--i': '.2s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={ { '--i': '.1s' } as CSSVars}></div>
             </div>
           </div>
-          <div className= {`nusicNotFound flex justify-center mt-4 font-[Roboto]  hidden ${songNotFound? "" : "hidden"}`}>{/*not found [hidden]*/}
+          <div className={`nusicNotFound flex justify-center mt-4 font-[Roboto]  hidden ${songNotFound ? "" : "hidden"}`}>{/*not found [hidden]*/}
             <FontAwesomeIcon icon={faCircleExclamation} size="5x" />
           </div>
         </div>
