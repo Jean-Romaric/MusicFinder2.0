@@ -3,6 +3,7 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+   --font-montserrat: 'Montserrat', sans-serif;
 }
 
 @theme inline {
@@ -44,4 +45,19 @@ body {
   -ms-overflow-style: none;
 }
    
-
+.wave{
+        animation: wave 1s linear infinite ;
+        animation-delay: calc(1s - var(--i));
+    }
+    
+    @keyframes wave {
+        0%{
+            scale: 0;
+        }
+        50%{
+            scale: 1;
+        }
+        100%{
+            scale: 0;
+        } 
+      }

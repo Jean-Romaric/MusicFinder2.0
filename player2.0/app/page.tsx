@@ -8,7 +8,9 @@ import { faPause } from '@fortawesome/free-solid-svg-icons';
 import { faForward } from '@fortawesome/free-solid-svg-icons';
 import { faBackward } from '@fortawesome/free-solid-svg-icons';
 import { faMicrophone } from '@fortawesome/free-solid-svg-icons';
-import {songs} from "@/data/songs";
+import { faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
+
+import { songs } from "@/data/songs";
 import React, { use, useEffect, useRef, useState } from 'react';
 import { a } from "framer-motion/client";
 config.autoAddCss = false
@@ -28,10 +30,13 @@ export default function Home() {
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [totalTimeM, setTotalTimeM] = useState("00:00");
-  const [currentTimeM, setCurrentTimeM] = useState("00:00")
+  const [currentTimeM, setCurrentTimeM] = useState("00:00");
+
+  const [searchingSong, setSearchingSong] = useState(false);
+  const [songNotFound, setsongNotFound] = useState(true);
 
 
-
+  //joueur de song
   function togglePlay(music: number) {
     const audio = audioRef.current;
     const img = imgRef.current;
@@ -42,15 +47,15 @@ export default function Home() {
 
     //console.log('src:', audio.src);
 
-    if(audio.src == "https://musik-player2-0.vercel.app/null"){
+    if (audio.src == "http://localhost:3000/null") { // chqnger ici pour rn production et local
       audio.src = songs[music].link;
     }
 
-     //console.log(songs[music].link);
-     //audio.src = songs[music].link;
+    //console.log(songs[music].link);
+    //audio.src = songs[music].link;
 
 
-   if (index !== music) {//  {/*Voici  } // chagement automatique crée un probleme sans ça.
+    if (index !== music) {//  {/*Voici  } // chagement automatique crée un probleme sans ça.
       audio.src = songs[music].link;
     }
 
@@ -65,7 +70,7 @@ export default function Home() {
   }
 
   console.log("Rendu");
-
+  //changeur de song
   function changeSong(step: number, e: React.MouseEvent<HTMLButtonElement>) {
     const newIndex = (index + step + songs.length) % songs.length;
     setIndex(newIndex); //remplacer la valeur de index par newIndex
@@ -79,8 +84,8 @@ export default function Home() {
     if (!audio || !img || !title || !artist) return;
     audio.src = songs[newIndex].link;
     img.src = songs[newIndex].image;
-   /* title.textContent = songs[newIndex].name; // textContent pour ecrire dans le contenu
-    artist.textContent = songs[newIndex].artists;*/
+    /* title.textContent = songs[newIndex].name; // textContent pour ecrire dans le contenu
+     artist.textContent = songs[newIndex].artists;*/
     audio.play().catch(err => console.log(err));
     setIsPlay(true)
   }
@@ -141,14 +146,14 @@ export default function Home() {
   };
 
 
-
+  //compteurs de temps musik
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     //console.log(audio.duration)
     const handleTimeEnd = () => {
 
-      const formatTime = (time:number) => {
+      const formatTime = (time: number) => {
         const min = Math.floor(time / 60);
         const sec = Math.floor(time % 60);
         const formattedMin = min < 10 ? `0${min}` : `${min}`;
@@ -157,7 +162,7 @@ export default function Home() {
         return `${formattedMin}:${formattedSec}`;
       };
       setTotalTimeM(formatTime(audio.duration))
-      
+
     }
     audio.addEventListener("loadedmetadata", handleTimeEnd);
 
@@ -166,7 +171,7 @@ export default function Home() {
       const formatTime = (time: number) => {
         let min = Math.floor(time / 60);
         let sec = Math.floor(time % 60);
-         const formattedMin = min < 10 ? `0${min}` : `${min}`;
+        const formattedMin = min < 10 ? `0${min}` : `${min}`;
         const formattedSec = sec < 10 ? `0${sec}` : `${sec}`;
 
         return `${formattedMin}:${formattedSec}`;
@@ -183,6 +188,14 @@ export default function Home() {
     }
   }, [index]); // S'exécute uniquement si 'total' change
 
+  //Recherche de musique
+
+  const searchSong = () => {
+    console.log("Element cliqué 🎵");
+    setSearchingSong(!searchingSong);
+    console.log('Dans la function', searchingSong)
+  };
+    console.log('Hors la function', searchingSong)
 
 
 
@@ -255,7 +268,7 @@ export default function Home() {
             pt-4 `}>
           <div className="imgSong flex items-center justify-center rounded-full w-48 h-48 mx-auto bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)] ">
             <img src={songs[index].image} alt={songs[index].name}
-              className={` rounded-full w-45 h-45 ${isPlay ? "animate-spin [animation-duration:7000ms]" : ""}`}
+              className={` rounded-full w-45 h-45  ${isPlay ? "animate-spin [animation-duration:7000ms]" : ""}`}
               ref={imgRef}
             />{/*Animation de rotation "animate-spin [animation-duration:7000ms]" */}
           </div>
@@ -304,21 +317,48 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="searchMusik flex justify-center items-center w-8 h-10 bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)]  text-2xl rounded-full absolute cursor-pointer animate-pulse ">{/*Anination de recherche "animate-pulse" */}
-          <FontAwesomeIcon icon={faMicrophone} />
-        </div>
-        <div className="messageSearchingMusik flex justify-center items-center 
-        h-6 text-lg  absolute cursor-pointer left-25  
-        p-5 bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)] hidden">
-          <p className="">Recheche en cours...</p>
+        <button 
+         className="
+        searchMusik flex justify-center 
+        items-center w-8 h-10 bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)]
+          text-2xl rounded-full absolute
+           cursor-pointer animate-pulse
+            "
+            
+          onClick={searchSong}>{/*a ajouter disabled={true} q button  quand rcherche en cours*/}
+          <FontAwesomeIcon icon={faMicrophone} />{/*Anination de recherche "animate-pulse" */}
+        </button>
+        <div className={`messageSearchingMusik flex justify-start 
+        h-50 rounded-lg text-lg  absolute cursor-pointer left-14  top-30  
+        p-5  backdrop-blur-xl flex-col md:left-24 ${searchingSong ? "" : " hidden"}`}>
+          <p className=" font-[Roboto]">Recheche en cours...</p>
+          <p className= {` hidden font-[Roboto]  ${songNotFound? "" : "hidden"}`}> {/*not found [hidden]*/}
+          Aucune musique trouve</p>
+
+          <div className= {`w-full flex flex-col items-center justify-center   ${searchingSong ? "" : "hidden"}`}  >
+            <div className=" flex flex-row gap-x-2 items-center justify-center ">
+              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.1s' }}></div>
+              <div className="wave rounded-full w-2 h-15 bg-blue-500" style={{ '--i': '.2s' }}></div>
+              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.4s' }}></div>
+              <div className="wave rounded-full w-2 h-11 bg-blue-500" style={{ '--i': '.7s' }}></div>
+              <div className="wave rounded-full w-2 h-23 bg-blue-500" style={{ '--i': '.6s' }}></div>
+              <div className="wave rounded-full w-2 h-35 bg-blue-500" style={{ '--i': '.5s' }}></div>
+              <div className="wave rounded-full w-2 h-23 bg-blue-500" style={{ '--i': '.6s' }}></div>
+              <div className="wave rounded-full w-2 h-11 bg-blue-500" style={{ '--i': '.7s' }}></div>
+              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.4s' }}></div>
+              <div className="wave rounded-full w-2 h-15 bg-blue-500" style={{ '--i': '.2s' }}></div>
+              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.1s' }}></div>
+            </div>
+          </div>
+          <div className= {`nusicNotFound flex justify-center mt-4 font-[Roboto]  hidden ${songNotFound? "" : "hidden"}`}>{/*not found [hidden]*/}
+            <FontAwesomeIcon icon={faCircleExclamation} size="5x" />
+          </div>
         </div>
         <div className="messageError flex justify-center items-center 
         h-6 text-lg  absolute cursor-pointer left-25  
-        p-5 bg-rose-500 hidden">
+        p-5 bg-rose-500 rounded-lg hidden">
           <p className="">Erreur</p>
         </div>
-
-        {/*Writer Musik*/}
       </div>
 
     </div>
