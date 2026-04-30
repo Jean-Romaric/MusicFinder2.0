@@ -149,13 +149,12 @@ export default function Home() {
     const handleTimeEnd = () => {
 
       const formatTime = (time:number) => {
-        let min = Math.floor(time / 60);
-        let sec = Math.floor(time % 60);
+        const min = Math.floor(time / 60);
+        const sec = Math.floor(time % 60);
+        const formattedMin = min < 10 ? `0${min}` : `${min}`;
+        const formattedSec = sec < 10 ? `0${sec}` : `${sec}`;
 
-        min = min < 10 ? `0${min}` : min;
-        sec = sec < 10 ? `0${sec}` : sec;
-
-        return `${min}:${sec}`;
+        return `${formattedMin}:${formattedSec}`;
       };
       setTotalTimeM(formatTime(audio.duration))
       
@@ -163,17 +162,14 @@ export default function Home() {
     audio.addEventListener("loadedmetadata", handleTimeEnd);
 
 
-
-
-
     const handleChange = () => {
       const formatTime = (time: number) => {
-        let min: number = Math.floor(time / 60);
+        let min = Math.floor(time / 60);
         let sec = Math.floor(time % 60);
-        min = min < 10 ? `0${min}` : min;
-        sec = sec < 10 ? `0${sec}` : sec;
+         const formattedMin = min < 10 ? `0${min}` : `${min}`;
+        const formattedSec = sec < 10 ? `0${sec}` : `${sec}`;
 
-        return `${min}:${sec}`;
+        return `${formattedMin}:${formattedSec}`;
       };
       setCurrentTimeM(formatTime(audio.currentTime))
     }
