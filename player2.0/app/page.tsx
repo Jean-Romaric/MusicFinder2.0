@@ -42,7 +42,7 @@ export default function Home() {
 
     //console.log('src:', audio.src);
 
-    if(audio.src == "http://localhost:3000/null"){
+    if(audio.src == "https://musik-player2-0.vercel.app/null"){
       audio.src = songs[music].link;
     }
 
