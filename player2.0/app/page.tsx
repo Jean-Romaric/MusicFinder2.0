@@ -235,6 +235,7 @@ export default function Home() {
         recorder.stop();
       }, 7000);
 
+
       // quand l'enregistrement est terminé
       recorder.onstop = async () => {
         console.log("Enregistrement terminé");
@@ -248,6 +249,8 @@ export default function Home() {
 
         //setSearchingSong(false);
       };
+
+
       // stop automatique après 9 secondes
       setMediaRecorder(recorder);
 
@@ -258,6 +261,7 @@ export default function Home() {
 
     console.log("Element cliqué");
   };
+
   const sendAudio = async (audioBlob: Blob) => {
 
     const formData = new FormData();
@@ -279,12 +283,6 @@ export default function Home() {
         console.log("Titre :", data.result.title);
         console.log("Artiste :", data.result.artist);
 
-        if (navigator.vibrate) {
-          navigator.vibrate(300);
-        } else {
-          console.log("La vibration n'est pas supportée sur cet appareil");
-        }
-
         const song = {
           name: data.result.title,
           artists: data.result.artist // son contient nom de la m et l'artists
@@ -304,11 +302,6 @@ export default function Home() {
 
 
     } catch (err) {
-      if (navigator.vibrate) {
-        navigator.vibrate(300);
-      } else {
-        console.log("La vibration n'est pas supportée sur cet appareil");
-      }
       console.error(err);
       console.log("Erreur API");
     }
@@ -330,33 +323,33 @@ export default function Home() {
     return host; //  CRUCIAL
   }*/
 
-  async function searchMusic(songSearching: SongSearching) {
-    try {
-      const query = `${songSearching.name} ${songSearching.artists}`;
+ async function searchMusic(songSearching: SongSearching) {
+  try {
+    const query = `${songSearching.name} ${songSearching.artists}`;
 
-      const res = await fetch(
-        `https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}`
-      );
+    const res = await fetch(
+      `https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}`
+    );
 
-      // sécurité obligatoire
-      if (!res.ok) {
-        throw new Error(`HTTP Error: ${res.status}`);
-      }
-
-      const data = await res.json();
-
-      console.log(data);
-
-      if (!data.data?.length) {
-        console.log("Aucun résultat");
-        return;
-      }
-
-    } catch (err) {
-      setIsError(true);
-      console.error("Erreur API Audius", err);
+    // sécurité obligatoire
+    if (!res.ok) {
+      throw new Error(`HTTP Error: ${res.status}`);
     }
+
+    const data = await res.json();
+
+    console.log(data);
+
+    if (!data.data?.length) {
+      console.log("Aucun résultat");
+      return;
+    }
+
+  } catch (err) {
+    setIsError(true);
+    console.error("Erreur API Audius", err);
   }
+}
 
 
   /* useEffect(() => {
