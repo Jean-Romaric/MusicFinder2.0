@@ -21,6 +21,10 @@ export default function Home() {
     '--i': string;
   };
 
+  type SongSearching = {
+    name: string;
+    artists: string;
+  };
 
   const [isPlay, setIsPlay] = useState(false);
   //[react lie le code du haut vers le bas]
@@ -32,14 +36,25 @@ export default function Home() {
   let artistRef = useRef<HTMLParagraphElement>(null);//valeur de depart dois etre null pour les elements
   let inputRef = useRef<HTMLInputElement>(null);
   //let endMusik = useRef<HTMLSpanElement>(null);
+  let micPhoneRef = useRef<HTMLButtonElement>(null);
 
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [totalTimeM, setTotalTimeM] = useState("00:00");
   const [currentTimeM, setCurrentTimeM] = useState("00:00");
 
-  const [searchingSong, setSearchingSong] = useState(false);
-  const [songNotFound, setsongNotFound] = useState(true);
+  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+  const [audioChunks, setAudioChunks] = useState<Blob[]>([]);//pas utilisé
+  const [songRecon, setSongRecon] = useState<{
+    name: string;
+    artists: string;
+  } | null>(null);//ici
+
+  const [apiBase, setApiBAse] = useState(null);
+  const [isError, setIsError] = useState<boolean>(false); //ici
+
+  const [searchingSong, setSearchingSong] = useState<boolean>(false);
+  const [songNotFound, setsongNotFound] = useState<boolean>(false);
 
 
   //joueur de song
@@ -53,7 +68,7 @@ export default function Home() {
 
     //console.log('src:', audio.src);
 
-    if (audio.src == "https://musik-player2-0.vercel.app/null") { // chqnger ici pour rn production et local
+    if (audio.src == "http://localhost:3000/null") { // chqnger ici pour rn production et local
       audio.src = songs[music].link;
     }
 
@@ -196,42 +211,166 @@ export default function Home() {
 
   //Recherche de musique
 
-  const searchSong = () => {
-    console.log("Element cliqué 🎵");
-    setSearchingSong(!searchingSong);
-    console.log('Dans la function', searchingSong)
+  const searchSong = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.pause();
+    setIsPlay(false);
+    setSearchingSong(true);
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      const recorder = new MediaRecorder(stream);
+
+      let chunks: Blob[] = [];
+
+      //  récupérer les données audio
+      recorder.ondataavailable = (e: BlobEvent) => {
+        chunks.push(e.data);
+      };
+
+      recorder.start();
+      console.log(" Enregistrement démarré");
+
+      setTimeout(() => {
+        recorder.stop();
+      }, 7000);
+
+
+      // quand l'enregistrement est terminé
+      recorder.onstop = async () => {
+        console.log("Enregistrement terminé");
+
+        const audioBlob = new Blob(chunks, { type: "audio/wav" });
+
+        console.log("Audio prêt :", audioBlob);
+
+        //envoyer à ton API
+        await sendAudio(audioBlob);
+
+        //setSearchingSong(false);
+      };
+
+
+      // stop automatique après 9 secondes
+      setMediaRecorder(recorder);
+
+    } catch (err) {
+      console.error(err);
+      setSearchingSong(false);
+    }
+
+    console.log("Element cliqué");
   };
-  console.log('Hors la function', searchingSong)
+
+  const sendAudio = async (audioBlob: Blob) => {
+
+    const formData = new FormData();
+    formData.append("file", audioBlob);
+
+    // token (TEST UNIQUEMENT)
+    formData.append("api_token", "4560ef6fe9f1c54f345e97a34e5dcd31");
+
+    try {
+      const res = await fetch("https://api.audd.io/", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      console.log("Réponse :", data);
+
+      if (data.result) {
+        console.log("Titre :", data.result.title);
+        console.log("Artiste :", data.result.artist);
+
+        const song = {
+          name: data.result.title,
+          artists: data.result.artist // son contient nom de la m et l'artists
+        };
+
+        setSongRecon(song);
+        searchMusic(song);
+
+      } else {
+        console.log(" Musique pas reconnue");
+        setsongNotFound(true);
+      }
+
+      setTimeout(() => {
+        setSearchingSong(false);
+      }, 4000);
+
+
+    } catch (err) {
+      console.error(err);
+      console.log("Erreur API");
+    }
+  };
 
 
 
 
+
+
+  /* pour la recuperation de la musique 
+  async function getApiHost(): Promise<string> {
+    const res = await fetch("https://api.audius.co");
+    const data = await res.json();
+
+    const host = data.data[0];
+
+    setApiBAse(host); // pour React
+    return host; // ✅ CRUCIAL
+  }*/
+
+ async function searchMusic(songSearching: SongSearching) {
+  try {
+    const query = `${songSearching.name} ${songSearching.artists}`;
+
+    const res = await fetch(
+      `https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}`
+    );
+
+    // 🔥 sécurité obligatoire
+    if (!res.ok) {
+      throw new Error(`HTTP Error: ${res.status}`);
+    }
+
+    const data = await res.json();
+
+    console.log(data);
+
+    if (!data.data?.length) {
+      console.log("Aucun résultat");
+      return;
+    }
+
+  } catch (err) {
+    setIsError(true);
+    console.error("Erreur API Audius", err);
+  }
+}
 
 
   /* useEffect(() => {
    setIsValeur(valeur + 1)
    console.log(valeur);
    console.log("Effet exécuté à chaque rendu");
- });*/
-
-
+ });
   /*useEffect(() => {
      setIsValeur(valeur + 1)
     console.log(valeur);
     console.log("Effet exécuté au montage uniquement");
   }, []);*/
-
-
-
   /*useEffect(() => {
     setIsValeur(valeur + 1)
     console.log(valeur);
     console.log("Le index a changé :", index);//mais garde la valeur de depart a chaque fois
   }, [index]); // S'exécute uniquement si 'total' change
   */
-
-
-
   /*useEffect(() => {
     // 1. Logique de l'effet (ex: appel API, souscription)
     // console.log("Effet exécuté");
@@ -298,71 +437,69 @@ export default function Home() {
              "ref={inputRef} />
           </div>
           <div className="buttonsMusik flex justify-evenly mt-5 ">
-            <button className="backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(-1, e)}><FontAwesomeIcon icon={faBackward} /></button>
-            <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay(index)}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>{/*je compte a chaque click remplacer "faPlay" par "faPause"*/}
-            <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(+1, e)} ><FontAwesomeIcon icon={faForward} /></button>
+            <button className={`backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500`} onClick={(e) => changeSong(-1, e)} disabled={searchingSong}><FontAwesomeIcon icon={faBackward} /></button>
+            <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay(index)} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>{/*je compte a chaque click remplacer "faPlay" par "faPause"*/}
+            <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
           </div>
           <div className="musikWriter h-1/3 mt-4 hide-scroll rounded-md  outline-2 outline-offset-2 outline-blue-500  ">
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
-            <p className="p-2">Lorem ipsum dolor sit amet consectetur adipisicing</p>
+            <div className="text-center mb-4 font-bold text-center">DETAIL SON</div>
+            <div className="bg-green-500  text-center">{songRecon?.name}</div>
+            <div className="text-center ">{songRecon?.artists}</div>
           </div>
         </div>
 
         <button
-          className="
-        searchMusik flex justify-center 
-        items-center w-8 h-10 bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)]
+          className={`
+        searchMusik flex 
+        justify-center 
+        items-center 
+        w-8 h-10 
+        bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)]
           text-2xl rounded-full absolute
            cursor-pointer animate-pulse
-            "
+           ${searchingSong ? "hidden" : ""}
+           
+        `}
 
-          onClick={searchSong}>{/*a ajouter disabled={true} q button  quand rcherche en cours*/}
+
+          onClick={searchSong}>
+          {/*ref = {micPhoneRef } */}
+          {/*a ajouter disabled={true} q button  quand rcherche en cours*/}
           <FontAwesomeIcon icon={faMicrophone} />{/*Anination de recherche "animate-pulse" */}
         </button>
+
+
         <div className={`messageSearchingMusik flex justify-start 
         h-50 rounded-lg text-lg  absolute cursor-pointer left-14  top-30  
         p-5  backdrop-blur-xl flex-col md:left-24 ${searchingSong ? "" : " hidden"}`}>
-          <p className=" font-[Roboto]">Recheche en cours...</p>
-          <p className={` hidden font-[Roboto]  ${songNotFound ? "" : "hidden"}`}> {/*not found [hidden]*/}
-            Aucune musique trouve</p>
 
-          <div className={`w-full flex flex-col items-center justify-center   ${searchingSong ? "" : "hidden"}`}  >
+
+          <p className={`font-[Roboto] ${songNotFound ? "hidden" : " "}   `}>Recheche en cours...</p>
+          <p className={` font-[Roboto]  ${songNotFound ? "" : "hidden"}`}> {/*not found [hidden]*/}
+            Musique pas reconnue
+          </p>
+          <div className={`w-full flex flex-col items-center justify-center   ${searchingSong ? "" : "hidden"}  ${songNotFound ? "hidden" : " "}`}>
             <div className=" flex flex-row gap-x-2 items-center justify-center ">
               <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.1s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-15 bg-blue-500" style={ { '--i': '.2s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={ { '--i': '.4s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-11 bg-blue-500" style={ { '--i': '.7s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-23 bg-blue-500" style={ { '--i': '.6s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-35 bg-blue-500" style={ { '--i': '.5s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-23 bg-blue-500" style={ { '--i': '.6s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-11 bg-blue-500" style={ { '--i': '.7s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={ { '--i': '.4s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-15 bg-blue-500" style={ { '--i': '.2s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={ { '--i': '.1s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-15 bg-blue-500" style={{ '--i': '.2s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.4s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-11 bg-blue-500" style={{ '--i': '.7s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-23 bg-blue-500" style={{ '--i': '.6s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-35 bg-blue-500" style={{ '--i': '.5s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-23 bg-blue-500" style={{ '--i': '.6s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-11 bg-blue-500" style={{ '--i': '.7s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.4s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-15 bg-blue-500" style={{ '--i': '.2s' } as CSSVars}></div>
+              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.1s' } as CSSVars}></div>
             </div>
           </div>
-          <div className={`nusicNotFound flex justify-center mt-4 font-[Roboto]  hidden ${songNotFound ? "" : "hidden"}`}>{/*not found [hidden]*/}
+          <div className={`nusicNotFound flex justify-center mt-4 font-[Roboto] ${songNotFound ? "" : "hidden"}`}>{/*not found [hidden]*/}
             <FontAwesomeIcon icon={faCircleExclamation} size="5x" />
           </div>
         </div>
-        <div className="messageError flex justify-center items-center 
+        <div className={`messageError flex justify-center items-center 
         h-6 text-lg  absolute cursor-pointer left-25  
-        p-5 bg-rose-500 rounded-lg hidden">
+        p-5 bg-rose-500 rounded-lg  ${isError ? "" : "hidden"}`}>
           <p className="">Erreur</p>
         </div>
       </div>
