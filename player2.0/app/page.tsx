@@ -89,6 +89,7 @@ export default function Home() {
       setIsPlay(false);
     }
   }
+
   console.log("Rendu");
   //changeur de song
   function changeSong(step: number, e: React.MouseEvent<HTMLButtonElement>) {
@@ -165,6 +166,7 @@ export default function Home() {
     setProgress(value); //mettre à jour l’état React progress avec la nouvelle valeur
   };
 
+
   //compteurs de temps musik
   useEffect(() => {
     const audio = audioRef.current;
@@ -205,9 +207,10 @@ export default function Home() {
       audio.removeEventListener("loadedmetadata", handleTimeEnd);
       audio.removeEventListener("timeupdate", handleChange)
     }
-  }, [index]); // S'exécute uniquement si 'index' change
+  }, [index]); // S'exécute uniquement si 'total' change
 
   //Recherche de musique
+
   const searchSong = async () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -244,7 +247,7 @@ export default function Home() {
 
         console.log("Audio prêt :", audioBlob);
 
-        //envoyer à API
+        //envoyer à ton API
         await sendAudio(audioBlob);
 
         //setSearchingSong(false);
@@ -267,7 +270,7 @@ export default function Home() {
     const formData = new FormData();
     formData.append("file", audioBlob);
 
-    // token 
+    // token (TEST UNIQUEMENT)
     formData.append("api_token", "4560ef6fe9f1c54f345e97a34e5dcd31");
 
     try {
@@ -320,7 +323,7 @@ export default function Home() {
     const host = data.data[0];
 
     setApiBAse(host); // pour React
-    return host; //  CRUCIAL
+    return host; // ✅ CRUCIAL
   }*/
 
  async function searchMusic(songSearching: SongSearching) {
@@ -331,7 +334,7 @@ export default function Home() {
       `https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}`
     );
 
-    // sécurité obligatoire
+    // 🔥 sécurité obligatoire
     if (!res.ok) {
       throw new Error(`HTTP Error: ${res.status}`);
     }
