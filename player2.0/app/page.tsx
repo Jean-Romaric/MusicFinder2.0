@@ -290,6 +290,7 @@ export default function Home() {
           name: data.result.title,
           artists: data.result.artist // son contient nom de la m et l'artists
         };
+        alert(`Titre du son: ${song.name}`); 
         setSongRecon(song);
         searchMusic(song);
 
