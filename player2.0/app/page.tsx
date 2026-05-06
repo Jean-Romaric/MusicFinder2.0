@@ -65,7 +65,7 @@ export default function Home() {
     if (!audio || !img || !title || !artist) return;
 
 
-    if (audio.src == "https://musik-player2-0.vercel.app/null") { // changer ici pour production et local
+    if (audio.src == "http://localhost:3000/null") { // changer ici pour production et local
       audio.src = songs[music].link;
     }
 
@@ -444,7 +444,7 @@ export default function Home() {
           </div>
           <div className="musikWriter h-1/3 mt-4 hide-scroll rounded-md  outline-2 outline-offset-2 outline-blue-500  ">
             <div className="text-center mb-4 font-bold text-center">DETAIL SON</div>
-            <div className="bg-green-500  text-center">{songRecon?.name}</div>
+            <div className="bg-green-500  text-center">{songRecon?.name || "Aucune musique"}</div>
             <div className="text-center "> {songRecon?.artists}</div>
           </div>
         </div>
