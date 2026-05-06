@@ -242,7 +242,7 @@ export default function Home() {
       recorder.onstop = async () => {
         console.log("Enregistrement terminé");
 
-        const audioBlob = new Blob(chunks, { type: "audio/wav" });
+        const audioBlob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm"});
 
         //console.log("Audio prêt :", audioBlob);
         //envoyer à ton API
