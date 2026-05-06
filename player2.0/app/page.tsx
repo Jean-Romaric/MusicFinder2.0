@@ -65,7 +65,7 @@ export default function Home() {
     if (!audio || !img || !title || !artist) return;
 
 
-    if (audio.src == "https://musik-player2-0.vercel.app/null") { // changer ici pour production et local
+    if (audio.src == "musik-player2-0.vercel.app/null") { // changer ici pour production et local
       audio.src = songs[music].link;
     }
 
@@ -234,8 +234,8 @@ export default function Home() {
       setTimeout(() => {
         setSearchingSong(false);
         recorder.stop();
-        stream.getTracks().forEach(track => track.stop());
-      }, 9000);
+       // stream.getTracks().forEach(track => track.stop());
+      }, 7000);
 
 
       // quand l'enregistrement est terminé
@@ -444,7 +444,7 @@ export default function Home() {
           <div className="musikWriter h-1/3 mt-4 hide-scroll rounded-md  outline-2 outline-offset-2 outline-blue-500  ">
             <div className="text-center mb-4 font-bold text-center">DETAIL SON</div>
             {!songRecon ? (
-              <div>Chargement...</div>
+              <div>.</div>
             ) : (
               <>
                 <div className="bg-green-500 text-center">
