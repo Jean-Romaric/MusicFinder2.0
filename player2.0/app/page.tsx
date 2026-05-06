@@ -242,7 +242,7 @@ export default function Home() {
       recorder.onstop = async () => {
         console.log("Enregistrement terminé");
 
-        const audioBlob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm"});
+        const audioBlob = new Blob(chunks, { type: recorder.mimeType });//audio/webm  
 
         //console.log("Audio prêt :", audioBlob);
         //envoyer à ton API
@@ -290,7 +290,7 @@ export default function Home() {
           name: data.result.title,
           artists: data.result.artist // son contient nom de la m et l'artists
         };
-        alert(`Titre du son: ${song.name}`); 
+        alert(`Titre du son :${song.name}`); 
         setSongRecon(song);
         searchMusic(song);
 
