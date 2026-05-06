@@ -212,54 +212,53 @@ export default function Home() {
     const audio = audioRef.current;
     if (!audio) return;
 
-    audio.pause();
-    setIsPlay(false);
-    setSearchingSong(true);
-
     try {
+      // 1. Demander la permission AVANT de faire d'autres opérations
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
-      const recorder = new MediaRecorder(stream);
+      audio.pause();
+      setIsPlay(false);
+      setSearchingSong(true);
 
+      // 2. Ne pas forcer le type wav qui échoue souvent sur mobile
+      const recorder = new MediaRecorder(stream);
       let chunks: Blob[] = [];
 
-      //  récupérer les données audio
-      recorder.ondataavailable = (e: BlobEvent) => {
-        chunks.push(e.data);
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          chunks.push(e.data);
+        }
+      };
+
+      recorder.onstop = async () => {
+        // 3. Utiliser le mimeType natif du recorder
+        const audioBlob = new Blob(chunks, { type: recorder.mimeType });
+
+        if (audioBlob.size > 0) {
+          await sendAudio(audioBlob);
+        } else {
+          console.error("L'enregistrement est vide");
+        }
+
+        // Arrêter proprement les pistes pour libérer le micro (icône rouge en haut)
+        stream.getTracks().forEach(track => track.stop());
       };
 
       recorder.start();
-      console.log(" Enregistrement démarré");
 
       setTimeout(() => {
-        setSearchingSong(false);
-        recorder.stop();
-        stream.getTracks().forEach(track => track.stop());
+        if (recorder.state !== "inactive") {
+          recorder.stop();
+          setSearchingSong(false);
+        }
       }, 9000);
-
-
-      // quand l'enregistrement est terminé
-      recorder.onstop = async () => {
-        console.log("Enregistrement terminé");
-
-        const audioBlob = new Blob(chunks, { type: recorder.mimeType });//audio/webm  
-
-        //console.log("Audio prêt :", audioBlob);
-        //envoyer à ton API
-        await sendAudio(audioBlob);
-
-        //
-      };
-
 
       setMediaRecorder(recorder);
 
     } catch (err) {
-      console.error(err);
+      alert("Erreur micro : " + err.message); // Utile pour débugger sur mobile
       setSearchingSong(false);
     }
-
-    console.log("Element cliqué");
   };
 
   const sendAudio = async (audioBlob: Blob) => {
@@ -290,7 +289,7 @@ export default function Home() {
           name: data.result.title,
           artists: data.result.artist // son contient nom de la m et l'artists
         };
-        alert(`Titre du son :${song.name}`); 
+        alert(`Titre du son :${song.name}`);
         setSongRecon(song);
         searchMusic(song);
 
