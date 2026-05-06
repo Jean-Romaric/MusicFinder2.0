@@ -256,7 +256,7 @@ export default function Home() {
       setMediaRecorder(recorder);
 
     } catch (err) {
-      alert("Erreur micro : " + err.message); // Utile pour débugger sur mobile
+      //alert("Erreur micro : " + err.message); // Utile pour débugger sur mobile
       setSearchingSong(false);
     }
   };
