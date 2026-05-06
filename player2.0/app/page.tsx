@@ -26,7 +26,6 @@ export default function Home() {
     artists: string;
   };
 
-  const [isPlay, setIsPlay] = useState(false);
   //[react lie le code du haut vers le bas]
   let audioRef = useRef<HTMLAudioElement>(null); //l’élément <audio> n’existe pas encore au moment où React exécute le code
   let imgRef = useRef<HTMLImageElement>(null)   //React crée le DOM
@@ -35,15 +34,14 @@ export default function Home() {
   let titleRef = useRef<HTMLHeadingElement>(null);
   let artistRef = useRef<HTMLParagraphElement>(null);//valeur de depart dois etre null pour les elements
   let inputRef = useRef<HTMLInputElement>(null);
-  //let endMusik = useRef<HTMLSpanElement>(null);
-  let micPhoneRef = useRef<HTMLButtonElement>(null);
 
+  const [isPlay, setIsPlay] = useState(false);
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [totalTimeM, setTotalTimeM] = useState("00:00");
   const [currentTimeM, setCurrentTimeM] = useState("00:00");
 
-  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);//mm pas utilisé mediaRecorder.
   const [audioChunks, setAudioChunks] = useState<Blob[]>([]);//pas utilisé
   const [songRecon, setSongRecon] = useState<{
     name: string;
@@ -66,17 +64,13 @@ export default function Home() {
 
     if (!audio || !img || !title || !artist) return;
 
-    //console.log('src:', audio.src);
 
-    if (audio.src == "https://musik-player2-0.vercel.app/null") { // chqnger ici pour rn production et local
+    if (audio.src == "http://localhost:3000/null") { // changer ici pour production et local
       audio.src = songs[music].link;
     }
 
-    //console.log(songs[music].link);
-    //audio.src = songs[music].link;
 
-
-    if (index !== music) {//  {/*Voici  } // chagement automatique crée un probleme sans ça.
+    if (index !== music) {//  {/*Voici  } // Permer de passé d'une music a autre
       audio.src = songs[music].link;
     }
 
@@ -115,16 +109,19 @@ export default function Home() {
   useEffect(() => {
     // 1. Logique de l'effet (ex: appel API, souscription)
 
-    console.log("useEffect_01")
+    //console.log("useEffect_01")
     //index est initialisé à 0
     //  Ce useEffect est exécuté pr la 1ére fs au montage et les autres fs que index change
     //À chaque fois que index change → le useEffect se relance
     const audio = audioRef.current;
     if (!audio) return;
 
-    const handleEnded = () => {
+    const handleEnded = () => { //Fin de musique "usic = newIndex"
       const newIndex = (index + 1) % songs.length;
       setIndex(newIndex);
+      console.log('Valeur de newIndex:', newIndex)
+      console.log('index dans le useEffect:', index);
+
       togglePlay(newIndex);
     };           ///La musique se termine handleEnded s'exécute.
 
@@ -146,7 +143,7 @@ export default function Home() {
     const updateProgress = () => {
       const percent = (audio.currentTime / audio.duration) * 100;
       setProgress(percent || 0);
-      console.log("appel de function updateProgress a chaque instant lorsque la music evolue (timeupdate)");
+      //console.log("appel de function updateProgress a chaque instant lorsque la music evolue (timeupdate)");
     };
 
     audio.addEventListener("timeupdate", updateProgress);
@@ -155,6 +152,7 @@ export default function Home() {
       audio.removeEventListener("timeupdate", updateProgress);
     };
   }, []);//On ajoute l’écouteur une seule fois 
+
 
   //Modificateur de position du slider
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -209,8 +207,7 @@ export default function Home() {
     }
   }, [index]); // S'exécute uniquement si 'total' change
 
-  //Recherche de musique
-
+  //Recherche de musique par ecoute musicale
   const searchSong = async () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -235,7 +232,9 @@ export default function Home() {
       console.log(" Enregistrement démarré");
 
       setTimeout(() => {
+        setSearchingSong(false);
         recorder.stop();
+        stream.getTracks().forEach(track => track.stop());
       }, 7000);
 
 
@@ -245,16 +244,14 @@ export default function Home() {
 
         const audioBlob = new Blob(chunks, { type: "audio/wav" });
 
-        console.log("Audio prêt :", audioBlob);
-
+        //console.log("Audio prêt :", audioBlob);
         //envoyer à ton API
         await sendAudio(audioBlob);
 
-        //setSearchingSong(false);
+        //
       };
 
 
-      // stop automatique après 9 secondes
       setMediaRecorder(recorder);
 
     } catch (err) {
@@ -281,10 +278,13 @@ export default function Home() {
 
       const data = await res.json();
       console.log("Réponse :", data);
+      console.log("data.result :", data.result);
 
       if (data.result) {
         console.log("Titre :", data.result.title);
         console.log("Artiste :", data.result.artist);
+
+        //navigator.vibrate(1000);
 
         const song = {
           name: data.result.title,
@@ -295,6 +295,7 @@ export default function Home() {
         searchMusic(song);
 
       } else {
+       // navigator.vibrate(1000);
         console.log(" Musique pas reconnue");
         setsongNotFound(true);
       }
@@ -306,7 +307,7 @@ export default function Home() {
 
     } catch (err) {
       console.error(err);
-      console.log("Erreur API");
+      console.log("Erreur API recheche son");
     }
   };
 
@@ -323,36 +324,36 @@ export default function Home() {
     const host = data.data[0];
 
     setApiBAse(host); // pour React
-    return host; // ✅ CRUCIAL
+    return host; //  CRUCIAL
   }*/
 
- async function searchMusic(songSearching: SongSearching) {
-  try {
-    const query = `${songSearching.name} ${songSearching.artists}`;
+  async function searchMusic(songSearching: SongSearching) {
+    try {
+      const query = `${songSearching.name} ${songSearching.artists}`;
 
-    const res = await fetch(
-      `https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}`
-    );
+      const res = await fetch(
+        `https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}`
+      );
 
-    // 🔥 sécurité obligatoire
-    if (!res.ok) {
-      throw new Error(`HTTP Error: ${res.status}`);
+      // 
+      if (!res.ok) {
+        throw new Error(`HTTP Error: ${res.status}`);
+      }
+
+      const data = await res.json();
+
+      console.log(data);
+
+      if (!data.data?.length) {
+        console.log("Aucun résultat");
+        return;
+      }
+
+    } catch (err) {
+      setIsError(true);
+      console.error("Erreur API Audius", err);
     }
-
-    const data = await res.json();
-
-    console.log(data);
-
-    if (!data.data?.length) {
-      console.log("Aucun résultat");
-      return;
-    }
-
-  } catch (err) {
-    setIsError(true);
-    console.error("Erreur API Audius", err);
   }
-}
 
 
   /* useEffect(() => {
@@ -438,13 +439,13 @@ export default function Home() {
           </div>
           <div className="buttonsMusik flex justify-evenly mt-5 ">
             <button className={`backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500`} onClick={(e) => changeSong(-1, e)} disabled={searchingSong}><FontAwesomeIcon icon={faBackward} /></button>
-            <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay(index)} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>{/*je compte a chaque click remplacer "faPlay" par "faPause"*/}
+            <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay(index)} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>
             <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
           </div>
           <div className="musikWriter h-1/3 mt-4 hide-scroll rounded-md  outline-2 outline-offset-2 outline-blue-500  ">
             <div className="text-center mb-4 font-bold text-center">DETAIL SON</div>
             <div className="bg-green-500  text-center">{songRecon?.name}</div>
-            <div className="text-center ">{songRecon?.artists}</div>
+            <div className="text-center "> {songRecon?.artists}</div>
           </div>
         </div>
 
