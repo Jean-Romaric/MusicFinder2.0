@@ -51,7 +51,7 @@ export default function Home() {
   const [apiBase, setApiBAse] = useState(null);
   const [isError, setIsError] = useState<boolean>(false); //ici
 
-  const [searchingSong, setSearchingSong] = useState<boolean>(false);
+  const [searchingSong, setSearchingSong] = useState<boolean>(false) ;
   const [songNotFound, setsongNotFound] = useState<boolean>(false);
 
 
