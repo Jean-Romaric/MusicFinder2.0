@@ -235,7 +235,7 @@ export default function Home() {
         setSearchingSong(false);
         recorder.stop();
         stream.getTracks().forEach(track => track.stop());
-      }, 7000);
+      }, 9000);
 
 
       // quand l'enregistrement est terminé
