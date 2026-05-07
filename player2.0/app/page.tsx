@@ -65,7 +65,7 @@ export default function Home() {
     if (!audio || !img || !title || !artist) return;
 
 
-    if (audio.src == "http://localhost:3000/null") { // changer ici pour production et local
+    if (audio.src == "http://localhost:3000/null"||"https://musik-player2-0.vercel.app/null") { // changer ici pour production et local
       audio.src = songs[music].link;
     }
 
@@ -225,7 +225,7 @@ export default function Home() {
       audio.pause();
       setIsPlay(false);
       setSearchingSong(true);
-      setIsError(false);
+      setIsError(false)
 
 
       const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 }); //crée un enregistreur audio à partir du micro
@@ -298,7 +298,6 @@ export default function Home() {
         };
         //alert(`Titre du son :${song.name}`);
         setSearchingSong(false);
-        navigator.vibrate(300);
         setSongRecon(song);
         searchMusic(song);//pr API de Sons 
 
@@ -307,8 +306,6 @@ export default function Home() {
         console.log(" Musique pas reconnue");
         setSearchingSong(false);
         setsongNotFound(true);
-        navigator.vibrate(300);
-
         setTimeout(() => {
           setsongNotFound(false);
         }, 4000); //attends  4sec et tu caches
@@ -316,8 +313,7 @@ export default function Home() {
 
     } catch (err) {
       console.error(err);
-      setIsError(true);
-      navigator.vibrate(300);
+      setIsError(true)
       setSearchingSong(false);//Quand ya erreur de connection ect...
       console.log("Erreur API recheche son");
     }
@@ -462,7 +458,7 @@ export default function Home() {
                   Titre du son: {songRecon.name}
                 </div>
                 <div className="text-center">
-                  {songRecon.artists}
+                 Nom artist: {songRecon.artists}
                 </div>
               </>
             )}
@@ -526,7 +522,7 @@ export default function Home() {
         </div>
 
         <div className={`messageError flex justify-center items-center 
-        h-6 text-lg  absolute cursor-pointer left-40  
+        h-6 text-lg  absolute cursor-pointer left-28  md:left-40  
         p-5 bg-rose-500 rounded-lg  ${isError ? "shake" : "hidden"}`}>
           <p className="">Erreur</p>
         </div>
