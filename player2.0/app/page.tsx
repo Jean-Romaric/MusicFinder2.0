@@ -298,6 +298,7 @@ export default function Home() {
         };
         //alert(`Titre du son :${song.name}`);
         setSearchingSong(false);
+        navigator.vibrate(300);
         setSongRecon(song);
         searchMusic(song);//pr API de Sons 
 
@@ -306,6 +307,7 @@ export default function Home() {
         console.log(" Musique pas reconnue");
         setSearchingSong(false);
         setsongNotFound(true);
+        navigator.vibrate(300);
         setTimeout(() => {
           setsongNotFound(false);
         }, 4000); //attends  4sec et tu caches
@@ -313,7 +315,8 @@ export default function Home() {
 
     } catch (err) {
       console.error(err);
-      setIsError(true)
+      setIsError(true);
+      navigator.vibrate(300);
       setSearchingSong(false);//Quand ya erreur de connection ect...
       console.log("Erreur API recheche son");
     }
