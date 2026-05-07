@@ -65,7 +65,7 @@ export default function Home() {
     if (!audio || !img || !title || !artist) return;
 
 
-    if (audio.src == "https://musik-player2-0.vercel.app/null") { // changer ici pour production et local
+    if (audio.src == "http://localhost:3000/null") { // changer ici pour production et local
       audio.src = songs[music].link;
     }
 
@@ -303,19 +303,20 @@ export default function Home() {
 
       } else {
         console.log(" Musique pas reconnue");
-        setsongNotFound(true);
-        setTimeout(() => {
         setSearchingSong(false);
-        }, 3000); //attends  4sec et tu caches
+        setsongNotFound(true);
+
+        setTimeout(() => {
+          setsongNotFound(false);
+        }, 4000); //attends  4sec et tu caches
       }
 
-      /* setTimeout(() => {
-         setSearchingSong(false);
-       }, 1000);//4 Sec avant de te caher*/
+
 
 
     } catch (err) {
       console.error(err);
+      setSearchingSong(false);//Quand ya erreur de connection ect...
       console.log("Erreur API recheche son");
     }
   };
@@ -478,8 +479,6 @@ export default function Home() {
            ${searchingSong ? "hidden" : ""}
            
         `}
-
-
           onClick={searchSong}>
           {/*ref = {micPhoneRef } */}
           {/*a ajouter disabled={true} q button  quand rcherche en cours*/}
@@ -490,13 +489,8 @@ export default function Home() {
         <div className={`messageSearchingMusik flex justify-start 
         h-50 rounded-lg text-lg  absolute cursor-pointer left-14  top-30  
         p-5  backdrop-blur-xl flex-col md:left-24 ${searchingSong ? "" : " hidden"}`}>
-
-
-          <p className={`font-[Roboto] ${songNotFound ? "hidden" : " "}   `}>Recheche en cours...</p>
-          <p className={` font-[Roboto]  ${songNotFound ? "" : "hidden"}`}> {/*not found [hidden]*/}
-            Musique pas reconnue
-          </p>
-          <div className={`w-full flex flex-col items-center justify-center   ${searchingSong ? "" : "hidden"}  ${songNotFound ? "hidden" : " "}`}>
+          <p className={`font-[Roboto]`}>Recheche en cours...</p>
+          <div className={`w-full flex flex-col items-center justify-center   ${searchingSong ? "" : "hidden"}  ${songNotFound ? "hidden" : " "}`}>{/**/}
             <div className=" flex flex-row gap-x-2 items-center justify-center ">
               <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.1s' } as CSSVars}></div>
               <div className="wave rounded-full w-2 h-15 bg-blue-500" style={{ '--i': '.2s' } as CSSVars}></div>
@@ -511,15 +505,30 @@ export default function Home() {
               <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.1s' } as CSSVars}></div>
             </div>
           </div>
-          <div className={`nusicNotFound flex justify-center mt-4 font-[Roboto] ${songNotFound ? "" : "hidden"}`}>{/*not found [hidden]*/}
+        </div>
+
+
+
+
+        {/*----erreur song pas trouvé -------------- */}
+        <div className={`messageSearchingMusik flex justify-start 
+        h-50 rounded-lg text-lg  absolute cursor-pointer left-14  top-30  
+        p-5  backdrop-blur-xl flex-col md:left-24 ${songNotFound ? "" : " hidden"}`}>
+
+          <p className={` font-[Roboto] `}>{/*false premiier clic*/}
+            Musique pas reconnue
+          </p>
+          <div className={`nusicNotFound flex justify-center mt-4 font-[Roboto] `}>{/*not found [hidden]*/}
             <FontAwesomeIcon icon={faCircleExclamation} size="5x" />
           </div>
         </div>
-        <div className={`messageError flex justify-center items-center 
+
+      </div>
+
+      <div className={`messageError flex justify-center items-center 
         h-6 text-lg  absolute cursor-pointer left-25  
         p-5 bg-rose-500 rounded-lg  ${isError ? "" : "hidden"}`}>
-          <p className="">Erreur</p>
-        </div>
+        <p className="">Erreur</p>
       </div>
 
     </div>
