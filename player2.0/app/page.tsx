@@ -3,7 +3,7 @@ import Image from "next/image";
 import { config } from '@fortawesome/fontawesome-svg-core';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlay } from '@fortawesome/free-solid-svg-icons';
+import { faL, faPlay } from '@fortawesome/free-solid-svg-icons';
 import { faPause } from '@fortawesome/free-solid-svg-icons';
 import { faForward } from '@fortawesome/free-solid-svg-icons';
 import { faBackward } from '@fortawesome/free-solid-svg-icons';
@@ -12,7 +12,7 @@ import { faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
 
 import { songs } from "@/data/songs";
 import React, { use, useEffect, useRef, useState } from 'react';
-import { a } from "framer-motion/client";
+import { a, tr } from "framer-motion/client";
 config.autoAddCss = false
 
 export default function Home() {
@@ -227,7 +227,7 @@ export default function Home() {
       setSearchingSong(true);
 
 
-      const recorder = new MediaRecorder(stream, {audioBitsPerSecond: 128000}); //crée un enregistreur audio à partir du micro
+      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 }); //crée un enregistreur audio à partir du micro
       let chunks: Blob[] = [];                    //,{audioBitsPerSecond: 128000}
 
       recorder.ondataavailable = (e) => {
@@ -272,7 +272,7 @@ export default function Home() {
     const formData = new FormData();
     formData.append("file", audioBlob);
 
-    // token (TEST UNIQUEMENT)
+    // token
     formData.append("api_token", "4560ef6fe9f1c54f345e97a34e5dcd31");
 
     try {
@@ -304,11 +304,14 @@ export default function Home() {
       } else {
         console.log(" Musique pas reconnue");
         setsongNotFound(true);
+        setTimeout(() => {
+        setSearchingSong(false);
+        }, 3000); //attends  4sec et tu caches
       }
 
-     /* setTimeout(() => {
-        setSearchingSong(false);
-      }, 1000);//4 Sec avant de te caher*/
+      /* setTimeout(() => {
+         setSearchingSong(false);
+       }, 1000);//4 Sec avant de te caher*/
 
 
     } catch (err) {
@@ -453,7 +456,7 @@ export default function Home() {
             {songRecon && (
               <>
                 <div className="bg-green-500 text-center">
-                 Titre du son: {songRecon.name}
+                  Titre du son: {songRecon.name}
                 </div>
                 <div className="text-center">
                   {songRecon.artists}
