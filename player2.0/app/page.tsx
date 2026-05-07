@@ -65,7 +65,7 @@ export default function Home() {
     if (!audio || !img || !title || !artist) return;
 
 
-    if (audio.src == "https://musik-player2-0.vercel.app/null") { // changer ici pour production et local
+    if (audio.src == "http://localhost:3000/null") { // changer ici pour production et local
       audio.src = songs[music].link;
     }
 
@@ -307,6 +307,8 @@ export default function Home() {
         console.log(" Musique pas reconnue");
         setSearchingSong(false);
         setsongNotFound(true);
+        navigator.vibrate(300);
+
         setTimeout(() => {
           setsongNotFound(false);
         }, 4000); //attends  4sec et tu caches
