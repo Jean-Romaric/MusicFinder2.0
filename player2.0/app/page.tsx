@@ -65,7 +65,7 @@ export default function Home() {
     if (!audio || !img || !title || !artist) return;
 
 
-    if (audio.src == "https://musik-player2-0.vercel.app/null") { // changer ici pour production et local
+    if (audio.src == "http://localhost:3000/null") { // changer ici pour production et local
       audio.src = songs[music].link;
     }
 
@@ -296,6 +296,7 @@ export default function Home() {
           artists: data.result.artist // son contient nom de la m et l'artists
         };
         //alert(`Titre du son :${song.name}`);
+
         setSongRecon(song);
         searchMusic(song);//pr API de Sons  
 
@@ -306,7 +307,7 @@ export default function Home() {
 
       setTimeout(() => {
         setSearchingSong(false);
-      }, 4000);
+      }, 10000);//10 Sec avant de te caher
 
 
     } catch (err) {
