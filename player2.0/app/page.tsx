@@ -307,7 +307,7 @@ export default function Home() {
 
       setTimeout(() => {
         setSearchingSong(false);
-      }, 10000);//10 Sec avant de te caher
+      }, 13000);//10 Sec avant de te caher
 
 
     } catch (err) {
@@ -452,7 +452,7 @@ export default function Home() {
             {songRecon && (
               <>
                 <div className="bg-green-500 text-center">
-                  {songRecon.name}
+                 Titre du son: {songRecon.name}
                 </div>
                 <div className="text-center">
                   {songRecon.artists}
