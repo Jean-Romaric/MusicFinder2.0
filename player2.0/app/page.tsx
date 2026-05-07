@@ -51,7 +51,7 @@ export default function Home() {
   const [apiBase, setApiBAse] = useState(null);
   const [isError, setIsError] = useState<boolean>(false); //ici
 
-  const [searchingSong, setSearchingSong] = useState<boolean>(false) ;
+  const [searchingSong, setSearchingSong] = useState<boolean>(false);
   const [songNotFound, setsongNotFound] = useState<boolean>(false);
 
 
@@ -65,7 +65,7 @@ export default function Home() {
     if (!audio || !img || !title || !artist) return;
 
 
-    if (audio.src == "https://musik-player2-0.vercel.app/null") { // changer ici pour production et local
+    if (audio.src == "http://localhost:3000/null") { // changer ici pour production et local
       audio.src = songs[music].link;
     }
 
@@ -213,25 +213,31 @@ export default function Home() {
     if (!audio) return;
 
     try {
-      // 1. Demander la permission AVANT de faire d'autres opérations
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+          sampleRate: 44100
+        }
+      });
       audio.pause();
       setIsPlay(false);
       setSearchingSong(true);
 
-      // 2. Ne pas forcer le type wav qui échoue souvent sur mobile
-      const recorder = new MediaRecorder(stream);
-      let chunks: Blob[] = [];
+
+      const recorder = new MediaRecorder(stream, {audioBitsPerSecond: 128000}); //crée un enregistreur audio à partir du micro
+      let chunks: Blob[] = [];                    //,{audioBitsPerSecond: 128000}
 
       recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) {
+        if (e.data.size > 0) { //if (e.data.size > 1000)
           chunks.push(e.data);
         }
       };
 
       recorder.onstop = async () => {
-        // 3. Utiliser le mimeType natif du recorder
+        // utiliser le mimeType natif du recorder 
         const audioBlob = new Blob(chunks, { type: recorder.mimeType });
 
         if (audioBlob.size > 0) {
@@ -240,7 +246,6 @@ export default function Home() {
           console.error("L'enregistrement est vide");
         }
 
-        // Arrêter proprement les pistes pour libérer le micro (icône rouge en haut)
         stream.getTracks().forEach(track => track.stop());
       };
 
@@ -251,12 +256,13 @@ export default function Home() {
           recorder.stop();
           setSearchingSong(false);
         }
-      }, 9000);
+      }, 12000);//ligne s'exécutera après 10 secondes
 
       setMediaRecorder(recorder);
 
     } catch (err) {
-      //alert("Erreur micro : " + err.message); // Utile pour débugger sur mobile
+      console.error(err);
+      alert("Erreur micro : " + err); // debug pr mobile
       setSearchingSong(false);
     }
   };
@@ -276,8 +282,8 @@ export default function Home() {
       });
 
       const data = await res.json();
-      console.log("Réponse :", data);
-      console.log("data.result :", data.result);
+      //console.log("Réponse :", data);
+      //console.log("data.result :", data.result);
 
       if (data.result) {
         console.log("Titre :", data.result.title);
@@ -289,12 +295,11 @@ export default function Home() {
           name: data.result.title,
           artists: data.result.artist // son contient nom de la m et l'artists
         };
-        alert(`Titre du son :${song.name}`);
+        //alert(`Titre du son :${song.name}`);
         setSongRecon(song);
-        searchMusic(song);
+        searchMusic(song);//pr API de Sons  
 
       } else {
-        // navigator.vibrate(1000);
         console.log(" Musique pas reconnue");
         setsongNotFound(true);
       }
@@ -443,9 +448,7 @@ export default function Home() {
           </div>
           <div className="musikWriter h-1/3 mt-4 hide-scroll rounded-md  outline-2 outline-offset-2 outline-blue-500  ">
             <div className="text-center mb-4 font-bold text-center">DETAIL SON</div>
-            {!songRecon ? (
-              <div>.</div>
-            ) : (
+            {songRecon && (
               <>
                 <div className="bg-green-500 text-center">
                   {songRecon.name}
