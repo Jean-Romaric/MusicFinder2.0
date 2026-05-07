@@ -12,7 +12,8 @@ import { faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
 
 import { songs } from "@/data/songs";
 import React, { use, useEffect, useRef, useState } from 'react';
-import { a, tr } from "framer-motion/client";
+import { a, label, tr } from "framer-motion/client";
+import { title } from "process";
 config.autoAddCss = false
 
 export default function Home() {
@@ -44,8 +45,12 @@ export default function Home() {
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);//mm pas utilisé mediaRecorder.
   const [audioChunks, setAudioChunks] = useState<Blob[]>([]);//pas utilisé
   const [songRecon, setSongRecon] = useState<{
-    name: string;
-    artists: string;
+    title: string;
+    artist: string;
+    album: string;
+    label: string;
+    sorti: string;
+    link: string;
   } | null>(null);//ici
 
   const [apiBase, setApiBAse] = useState(null);
@@ -284,7 +289,7 @@ export default function Home() {
 
       const data = await res.json();
       //console.log("Réponse :", data);
-      //console.log("data.result :", data.result);
+      console.log("data.result :", data.result);
 
       if (data.result) {
         console.log("Titre :", data.result.title);
@@ -293,21 +298,25 @@ export default function Home() {
         //navigator.vibrate(1000);
 
         const song = {
-          name: data.result.title,
-          artists: data.result.artist // son contient nom de la m et l'artists
+          title: data.result.title,
+          artist: data.result.artist, // son contient nom de la m et l'artists
+          album: data.result.album,
+          label: data.result.label,
+          sorti: data.result.release_date,
+          link: data.song_link
         };
         //alert(`Titre du son :${song.name}`);
         setSearchingSong(false);
-        navigator.vibrate(300);
         setSongRecon(song);
-        searchMusic(song);//pr API de Sons 
+        navigator.vibrate(300);
+        //searchMusic(song);     //pr API  qui contien les de Sons 
 
 
       } else {
         console.log(" Musique pas reconnue");
         setSearchingSong(false);
-        setsongNotFound(true);
         navigator.vibrate(300);
+        setsongNotFound(true);
         setTimeout(() => {
           setsongNotFound(false);
         }, 4000); //attends  4sec et tu caches
@@ -454,14 +463,41 @@ export default function Home() {
             <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
           </div>
           <div className="musikWriter h-1/3 mt-4 hide-scroll rounded-md  outline-2 outline-offset-2 outline-blue-500  ">
-            <div className="text-center mb-4 font-bold text-center">DETAIL SON</div>
+            <div className="text-center mb-4 font-bold text-center">INFORMATIONS SUR LE TITRE</div>
             {songRecon && (
               <>
-                <div className="bg-green-500 text-center">
-                  Titre du son: {songRecon.name}
-                </div>
-                <div className="text-center">
-                 Nom artist: {songRecon.artists}
+                <div className="pl-6 pr-6">
+                  <div className="mb-2 bg-blue">
+                    <p>Morceau: {songRecon.title}</p>
+                    <hr className="mt-1" />{/*il pousse vers le bas  */}
+                  </div>
+
+                  <div>
+                    <p>Artiste: {songRecon.artist}</p>
+                    <hr className="mt-1" />
+                  </div>
+
+                  <div>
+                    <p>Album: {songRecon.album}</p>
+                    <hr className="mt-1" />
+                  </div>
+
+                  <div>
+                    <p>Label: {songRecon.label}</p>
+                    <hr className="mt-1" />
+                  </div>
+
+                  <div>
+                    <p>Sorti: {songRecon.sorti}</p>
+                    <hr className="mt-1" />
+                  </div>
+
+                  <div>
+                    <a href="{songRecon.link}">Lien du son:</a>
+                    <hr className="mt-1" />
+                  </div>
+
+
                 </div>
               </>
             )}
