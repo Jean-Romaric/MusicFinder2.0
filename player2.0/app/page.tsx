@@ -65,7 +65,7 @@ export default function Home() {
     if (!audio || !img || !title || !artist) return;
 
 
-    if (audio.src == "http://localhost:3000/null"||"https://musik-player2-0.vercel.app/null") { // changer ici pour production et local
+    if (audio.src == "https://musik-player2-0.vercel.app/null") { // changer ici pour production et local
       audio.src = songs[music].link;
     }
 
@@ -522,7 +522,7 @@ export default function Home() {
         </div>
 
         <div className={`messageError flex justify-center items-center 
-        h-6 text-lg  absolute cursor-pointer left-28  md:left-40  
+        h-6 text-lg  absolute cursor-pointer left-30  md:left-40  
         p-5 bg-rose-500 rounded-lg  ${isError ? "shake" : "hidden"}`}>
           <p className="">Erreur</p>
         </div>
