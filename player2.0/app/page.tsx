@@ -65,7 +65,7 @@ export default function Home() {
     if (!audio || !img || !title || !artist) return;
 
 
-    if (audio.src == "http://localhost:3000/null") { // changer ici pour production et local
+    if (audio.src == "https://musik-player2-0.vercel.app/null") { // changer ici pour production et local
       audio.src = songs[music].link;
     }
 
@@ -254,7 +254,7 @@ export default function Home() {
       setTimeout(() => {
         if (recorder.state !== "inactive") {
           recorder.stop();
-          setSearchingSong(false);
+          //setSearchingSong(false);
         }
       }, 12000);//ligne s'exécutera après 10 secondes
 
@@ -296,18 +296,19 @@ export default function Home() {
           artists: data.result.artist // son contient nom de la m et l'artists
         };
         //alert(`Titre du son :${song.name}`);
-
+        setSearchingSong(false);
         setSongRecon(song);
-        searchMusic(song);//pr API de Sons  
+        searchMusic(song);//pr API de Sons 
+
 
       } else {
         console.log(" Musique pas reconnue");
         setsongNotFound(true);
       }
 
-      setTimeout(() => {
+     /* setTimeout(() => {
         setSearchingSong(false);
-      }, 13000);//10 Sec avant de te caher
+      }, 1000);//4 Sec avant de te caher*/
 
 
     } catch (err) {
