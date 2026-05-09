@@ -58,6 +58,8 @@ export default function Home() {
 
   const [searchingSong, setSearchingSong] = useState<boolean>(false);
   const [songNotFound, setsongNotFound] = useState<boolean>(false);
+  const [musikFound, setmusikFound] = useState<boolean>(false);
+
 
 
   //joueur de song
@@ -230,7 +232,8 @@ export default function Home() {
       audio.pause();
       setIsPlay(false);
       setSearchingSong(true);
-      setIsError(false)
+      setIsError(false);
+      setmusikFound(false);
 
 
       const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 }); //crée un enregistreur audio à partir du micro
@@ -305,9 +308,11 @@ export default function Home() {
           sorti: data.result.release_date,
           link: data.song_link
         };
+
         //alert(`Titre du son :${song.title}`);
         setSearchingSong(false);
         setSongRecon(song);
+        setmusikFound(true);
         navigator.vibrate?.(300);
         //searchMusic(song);     //pr API  qui contien les de Sons 
 
@@ -317,6 +322,7 @@ export default function Home() {
         setSearchingSong(false);
         navigator.vibrate?.(300);
         setsongNotFound(true);
+        setmusikFound(false);
         setTimeout(() => {
           setsongNotFound(false);
         }, 4000); //attends  4sec et tu caches
@@ -325,7 +331,7 @@ export default function Home() {
     } catch (err) {
       console.error(err);
       setIsError(true);
-      navigator.vibrate?.([100, 50, 100]); 
+      navigator.vibrate?.([200, 50, 200]);
       setSearchingSong(false);//Quand ya erreur de connection ect...
       console.log("Erreur API recheche son");
     }
@@ -429,7 +435,7 @@ export default function Home() {
     <div className="h-dvh md:h-screen  bg-[url('/images/background2.jpg')] bg-center bg-cover ">
       <div className="boxMusik flex w-80 mt-13 md:mt-30 mx-auto relative md:w-100 ">
         <audio src="null" className="song" ref={audioRef} />
-        <div className={`musikPlayer w-280 h-150 px-3
+        <div className={`musikPlayer w-280  px-3 {//ici}
           rounded-lg backdrop-blur-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]
             pt-4 `}>
           <div className="imgSong flex items-center justify-center rounded-full w-48 h-48 mx-auto bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)] ">
@@ -462,46 +468,94 @@ export default function Home() {
             <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay(index)} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>
             <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
           </div>
-          <div className="musikWriter h-1/3 mt-4 hide-scroll rounded-md  outline-2 outline-offset-2 outline-blue-500  ">
-            <div className="text-center mb-4 font-bold text-center">INFORMATIONS SUR LE TITRE</div>
+          <div className={`musikWriter h-1/3 mt-4 hide-scroll rounded-md  outline-2 outline-offset-2 outline-blue-500    ${musikFound ? "" : "hidden"}`}>{/*ici*/}
+            <div className="text-center mt-3 mb-8 font-bold text-center">INFORMATIONS SUR LE TITRE</div>
             {songRecon && (
               <>
-                <div className="pl-6 pr-6">
-                  <div className="mb-2">
-                    <p>Morceau: {songRecon.title}</p>
-                    <hr className="mt-1" />{/*il pousse vers le bas  */}
+                <div className="px-5 md:px-6 space-y-3">
+
+                  {/* Morceau */}
+                  <div className="grid grid-cols-[90px_1fr] items-center gap-2">
+
+                    <span className="font-bold">
+                      Morceau:
+                    </span>
+
+                    <span className="truncate">
+                      {songRecon.title}
+                    </span>
+
                   </div>
 
-                  <div>
-                    <p>Artiste: {songRecon.artist}</p>
-                    <hr className="mt-1" />
+                  <hr className="md:w-80" />
+
+                  {/* Artiste */}
+                  <div className="grid grid-cols-[90px_1fr] items-center gap-2">
+
+                    <span className="font-bold">
+                      Artiste:
+                    </span>
+
+                    <span className="truncate">
+                      {songRecon.artist}
+                    </span>
+
                   </div>
 
-                  <div>
-                    <p>Album: {songRecon.album}</p>
-                    <hr className="mt-1" />
+                  <hr className="md:w-80" />
+
+                  {/* Album */}
+                  <div className="grid grid-cols-[90px_1fr] items-center gap-2">
+
+                    <span className="font-bold">
+                      Album:
+                    </span>
+
+                    <span className="truncate">
+                      {songRecon.album}
+                    </span>
+
                   </div>
 
-                  <div>
-                    <p>Label: {songRecon.label}</p>
-                    <hr className="mt-1" />
+                  <hr className="md:w-80" />
+
+                  {/* Sortie */}
+                  <div className="grid grid-cols-[90px_1fr] items-center gap-2">
+
+                    <span className="font-bold">
+                      Sorti:
+                    </span>
+
+                    <span className="truncate">
+                      {songRecon.sorti}
+                    </span>
+
                   </div>
 
-                  <div>
-                    <p>Sorti: {songRecon.sorti}</p>
-                    <hr className="mt-1" />
+                  <hr className="md:w-80" />
+
+                  {/* Lien */}
+                  <div className="grid grid-cols-[90px_1fr] items-center gap-2">
+
+                    <span className="font-bold">
+                      Lien:
+                    </span>
+
+                    <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+                      `${songRecon.title} ${songRecon.artist}`
+                    )}`} className=" text-blue-400 cursor-pointer">
+                      Voir sur YouTube
+                    </a>
+
                   </div>
 
-                  <div>
-                    <a href="{songRecon.link}">Lien du son:</a>
-                    <hr className="mt-1" />
-                  </div>
-
+                  <hr className="md:w-80" />
 
                 </div>
               </>
             )}
           </div>
+          <p className="invisible">.</p>
         </div>
 
         <button
@@ -509,10 +563,11 @@ export default function Home() {
         searchMusik flex 
         justify-center 
         items-center 
-        w-8 h-10 
+        w-10 h-12 
         bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)]
           text-2xl rounded-full absolute
            cursor-pointer animate-pulse
+           left-2 top-2 
            ${searchingSong ? "hidden" : ""}
            
         `}
@@ -524,7 +579,7 @@ export default function Home() {
 
 
         <div className={`messageSearchingMusik flex justify-start 
-        h-50 rounded-lg text-lg  absolute cursor-pointer left-14  top-30  
+        h-50 rounded-lg text-lg  absolute cursor-pointer left-14  top-18 md:top-18 
         p-5  backdrop-blur-xl flex-col md:left-24 ${searchingSong ? "" : " hidden"}`}>
           <p className={`font-[Roboto]`}>Recheche en cours...</p>
           <div className={`w-full flex flex-col items-center justify-center   ${searchingSong ? "" : "hidden"}  ${songNotFound ? "hidden" : " "}`}>{/**/}
@@ -549,8 +604,8 @@ export default function Home() {
 
         {/*----erreur song pas trouvé -------------- */}
         <div className={`messageSearchingMusik flex justify-start 
-        h-50 rounded-lg text-lg  absolute cursor-pointer left-14  top-30  
-        p-5  backdrop-blur-xl flex-col md:left-24 ${songNotFound ? "" : " hidden"}`}>
+        h-50 rounded-lg text-lg  absolute cursor-pointer left-14 
+        p-5  backdrop-blur-xl flex-col md:left-24 top-18 md:top-18  ${songNotFound ? "" : " hidden"}`}>
 
           <p className={` font-[Roboto] `}>{/*false premiier clic*/}
             Musique pas reconnue
