@@ -469,13 +469,13 @@ export default function Home() {
             <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
           </div>
           <div className={`musikWriter h-1/3 mt-4 hide-scroll rounded-md  outline-2 outline-offset-2 outline-blue-500    ${musikFound ? "" : "hidden"}`}>{/*ici*/}
-            <div className="text-center mt-3 mb-8 font-bold text-center">INFORMATIONS SUR LE TITRE</div>
+            <div className="text-center mt-3 mb-8 font-bold text-center text-3xl">INFORMATIONS</div>
             {songRecon && (
               <>
                 <div className="px-5 md:px-6 space-y-3">
 
                   {/* Morceau */}
-                  <div className="grid grid-cols-[90px_1fr] items-center gap-2">
+                  <div className="grid grid-cols-[90px_1fr] items-center gap-2 ">
 
                     <span className="font-bold">
                       Morceau:
