@@ -566,7 +566,7 @@ export default function Home() {
         </button>
 
         {/*conteneur de lyrics*/}
-        <div className="absolute top-20 backdrop-blur-xl p-2 ">
+        <div className="absolute  backdrop-blur-xl p-2 ">
           <div id="popup" className="hide-scroll h-115" >
            Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eum illo maxime a. Tenetur ducimus quo in praesentium ipsum nulla. Quo error earum voluptas, laborum ab quia consequuntur. Necessitatibus, eius deleniti?
            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Adipisci, nemo quos eligendi vitae accusantium sequi ad laboriosam temporibus accusamus aliquam hic, necessitatibus mollitia! Facilis eos sapiente maxime sed repellat quod.
