@@ -566,14 +566,14 @@ export default function Home() {
         </button>
 
         {/*conteneur de lyrics*/}
-        <div className="absolute  backdrop-blur-xl p-2 ">
+        <div className="absolute  backdrop-blur-xl p-2 rounded-md">
           <div id="popup" className="hide-scroll h-115" >
            Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eum illo maxime a. Tenetur ducimus quo in praesentium ipsum nulla. Quo error earum voluptas, laborum ab quia consequuntur. Necessitatibus, eius deleniti?
            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Adipisci, nemo quos eligendi vitae accusantium sequi ad laboriosam temporibus accusamus aliquam hic, necessitatibus mollitia! Facilis eos sapiente maxime sed repellat quod.
            Lorem ipsum dolor sit amet, consectetur adipisicing elit. Distinctio rem nihil eius repellendus nobis expedita earum, perferendis mollitia velit cupiditate in autem, placeat minus commodi nisi iusto sunt animi impedit.
            Lorem ipsum dolor sit amet consectetur adipisicing elit. Alias quasi ducimus atque voluptatem earum ut voluptas commodi voluptate doloribus labore. Quisquam atque aspernatur fugit corrupti obcaecati, reprehenderit architecto natus repellendus!
           </div>
-          <div className="controler backdrop-blur-3xl rounded-md  outline-2 outline-offset-2 outline-blue-500 ">
+          <div className="controler backdrop-blur-3xl rounded-md  outline-2 outline-offset-2 outline-blue-500 h-30 pt-4 px-2 mb-5 ">
             <div className="evolutionMusik ">
               <div className="timeMusik flex mb-2">
                 <span className="startMusik" >{currentTimeM}</span>
@@ -590,7 +590,7 @@ export default function Home() {
              cursor-pointer accent-blue-500                                                                                                                                        
              "ref={inputRef} />
             </div>
-            <div className="buttonsMusik flex justify-evenly mt-5 ">
+            <div className="buttonsMusik flex justify-evenly mt-5">
               <button className={`backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500`} onClick={(e) => changeSong(-1, e)} disabled={searchingSong}><FontAwesomeIcon icon={faBackward} /></button>
               <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay(index)} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>
               <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
