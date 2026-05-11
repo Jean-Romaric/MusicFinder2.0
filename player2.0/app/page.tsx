@@ -10,7 +10,7 @@ import { faBackward } from '@fortawesome/free-solid-svg-icons';
 import { faMicrophone } from '@fortawesome/free-solid-svg-icons';
 import { faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { faAlignLeft } from '@fortawesome/free-solid-svg-icons';
-import {faXmark} from '@fortawesome/free-solid-svg-icons';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 
 
 import { songs } from "@/data/songs";
@@ -56,9 +56,13 @@ export default function Home() {
     link: string;
   } | null>(null);//ici
 
+  const [open, setOpen] = useState(false);
+
+
+
+  // En relation avec Les API
   const [apiBase, setApiBAse] = useState(null);
   const [isError, setIsError] = useState<boolean>(false); //ici
-
   const [searchingSong, setSearchingSong] = useState<boolean>(false);
   const [songNotFound, setsongNotFound] = useState<boolean>(false);
   const [musikFound, setmusikFound] = useState<boolean>(false);
@@ -402,7 +406,7 @@ export default function Home() {
   return (
 
     <div className="h-dvh md:h-screen  bg-[url('/images/background2.jpg')] bg-center bg-cover ">
-      <div className="boxMusik flex w-80 mt-13 md:mt-30 mx-auto relative md:w-100 ">
+      <div className="boxMusik flex w-80 mt-13 md:mt-30 mx-auto relative md:w-100">
         <audio src="null" className="song" ref={audioRef} />
         <div className={`musikPlayer w-280  px-3 {//ici}
           rounded-lg backdrop-blur-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]
@@ -559,20 +563,33 @@ export default function Home() {
            md:left-89
            ${searchingSong ? "hidden" : ""} 
         `}
-          onClick={readLyrics}
+          onClick={() => setOpen(!open)}
         >
           {/*a ajouter disabled={true} q button  quand rcherche en cours*/}
-          <FontAwesomeIcon icon={faAlignLeft} />{/*Anination de recherche "animate-pulse" */}
+          <FontAwesomeIcon icon={faAlignLeft} />
         </button>
 
         {/*conteneur de lyrics*/}
-        <div className="absolute  backdrop-blur-xl p-2 rounded-md">
-          <div className="closer  outline-2 outline-offset-2 outline-blue-500 flex justify-end ">
-            <button className="text-white text-2xl hover:rotate-90 transition-all duration-300">
+        <div className={`
+        absolute
+          text-white
+          transition-all 
+          duration-500 
+          ease-in-out
+          backdrop-blur-3xl
+          ${open ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}
+        `}>
+          <div className="closer  
+          outline-2 outline-offset-2 
+          outline-blue-500 flex justify-end         
+          bg-[linear-gradient(120deg,_#fff,_#0170fe,_#11d2d9)]
+            ">
+            <button
+              className="text-white text-2xl hover:rotate-90 transition-all duration-300">
               <FontAwesomeIcon icon={faXmark} />
             </button>
           </div>
-          <div id="popup" className="hide-scroll h-115" >
+          <div id="" className="hide-scroll h-115" >
             Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eum illo maxime a. Tenetur ducimus quo in praesentium ipsum nulla. Quo error earum voluptas, laborum ab quia consequuntur. Necessitatibus, eius deleniti?
             Lorem ipsum dolor sit amet consectetur, adipisicing elit. Adipisci, nemo quos eligendi vitae accusantium sequi ad laboriosam temporibus accusamus aliquam hic, necessitatibus mollitia! Facilis eos sapiente maxime sed repellat quod.
             Lorem ipsum dolor sit amet, consectetur adipisicing elit. Distinctio rem nihil eius repellendus nobis expedita earum, perferendis mollitia velit cupiditate in autem, placeat minus commodi nisi iusto sunt animi impedit.
