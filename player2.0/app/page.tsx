@@ -572,6 +572,7 @@ export default function Home() {
         {/*conteneur de lyrics*/}
         <div className={`
         absolute
+        rounded-2xl
           text-white
           transition-all 
           duration-500 
@@ -580,6 +581,7 @@ export default function Home() {
           ${open ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}
         `}>
           <div className="closer  
+          rounded
           outline-2 outline-offset-2 
           outline-blue-500 flex justify-end         
           bg-[linear-gradient(120deg,_#fff,_#0170fe,_#11d2d9)]
