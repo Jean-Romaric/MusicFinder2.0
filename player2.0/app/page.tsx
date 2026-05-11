@@ -9,6 +9,9 @@ import { faForward } from '@fortawesome/free-solid-svg-icons';
 import { faBackward } from '@fortawesome/free-solid-svg-icons';
 import { faMicrophone } from '@fortawesome/free-solid-svg-icons';
 import { faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
+import { faAlignLeft } from '@fortawesome/free-solid-svg-icons';
+
+
 
 import { songs } from "@/data/songs";
 import React, { use, useEffect, useRef, useState } from 'react';
@@ -337,49 +340,15 @@ export default function Home() {
     }
   };
 
+  const readLyrics = () => {
 
 
 
-
-
-  /* pour la recuperation de la musique 
-  async function getApiHost(): Promise<string> {
-    const res = await fetch("https://api.audius.co");
-    const data = await res.json();
-
-    const host = data.data[0];
-
-    setApiBAse(host); // pour React
-    return host; //  CRUCIAL
-  }*/
-
-  async function searchMusic(songSearching: SongSearching) {
-    try {
-      const query = `${songSearching.name} ${songSearching.artists}`;
-
-      const res = await fetch(
-        `https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}`
-      );
-
-      // 
-      if (!res.ok) {
-        throw new Error(`HTTP Error: ${res.status}`);
-      }
-
-      const data = await res.json();
-
-      console.log(data);
-
-      if (!data.data?.length) {
-        console.log("Aucun résultat");
-        return;
-      }
-
-    } catch (err) {
-      setIsError(true);
-      console.error("Erreur API Audius", err);
-    }
   }
+
+
+
+
 
 
   /* useEffect(() => {
@@ -439,13 +408,13 @@ export default function Home() {
           rounded-lg backdrop-blur-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]
             pt-4 `}>
           <div className="imgSong flex items-center justify-center rounded-full w-48 h-48 mx-auto bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)] ">
-            <img src={songs[index].image} alt={songs[index].title}
+            <img src="/images/onde1.png" alt={songs[index].title}
               className={` rounded-full w-45 h-45  ${isPlay ? "animate-spin [animation-duration:7000ms]" : ""}`}
               ref={imgRef}
-            />{/*Animation de rotation "animate-spin [animation-duration:7000ms]" */}
+            />      {/*src = {songs[index].image} */} {/*Animation de rotation "animate-spin [animation-duration:7000ms]" */}
           </div>
-          <h1 className="musikTitle pt-2 text-center text-2xl" ref={titleRef}>{songs[index].title}</h1>
-          <p className="musikArtist text-center" ref={artistRef}>{songs[index].artist}</p>
+          <h1 className="musikTitle pt-2 text-center text-2xl" ref={titleRef}></h1>{/*{songs[index].title}*/}
+          <p className="musikArtist text-center" ref={artistRef}></p>{/*{songs[index].artist} */}
 
           <div className="evolutionMusik ">
             <div className="timeMusik flex mb-2">
@@ -577,7 +546,60 @@ export default function Home() {
           <FontAwesomeIcon icon={faMicrophone} />{/*Anination de recherche "animate-pulse" */}
         </button>
 
+        <button
+          className={`
+        searchMusik flex 
+        justify-center 
+        items-center 
+        w-10 h-12 
+        bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)]
+          text-2xl rounded-full absolute
+           cursor-pointer 
+           left-68 top-2 
+           md:left-89
+           ${searchingSong ? "hidden" : ""} 
+        `}
+          onClick={readLyrics}
+        >
+          {/*a ajouter disabled={true} q button  quand rcherche en cours*/}
+          <FontAwesomeIcon icon={faAlignLeft} />{/*Anination de recherche "animate-pulse" */}
+        </button>
 
+        {/*conteneur de lyrics*/}
+        <div className="absolute top-20 backdrop-blur-xl p-2 ">
+          <div id="popup" className="hide-scroll h-115" >
+           Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eum illo maxime a. Tenetur ducimus quo in praesentium ipsum nulla. Quo error earum voluptas, laborum ab quia consequuntur. Necessitatibus, eius deleniti?
+           Lorem ipsum dolor sit amet consectetur, adipisicing elit. Adipisci, nemo quos eligendi vitae accusantium sequi ad laboriosam temporibus accusamus aliquam hic, necessitatibus mollitia! Facilis eos sapiente maxime sed repellat quod.
+           Lorem ipsum dolor sit amet, consectetur adipisicing elit. Distinctio rem nihil eius repellendus nobis expedita earum, perferendis mollitia velit cupiditate in autem, placeat minus commodi nisi iusto sunt animi impedit.
+           Lorem ipsum dolor sit amet consectetur adipisicing elit. Alias quasi ducimus atque voluptatem earum ut voluptas commodi voluptate doloribus labore. Quisquam atque aspernatur fugit corrupti obcaecati, reprehenderit architecto natus repellendus!
+          </div>
+          <div className="controler backdrop-blur-3xl rounded-md  outline-2 outline-offset-2 outline-blue-500 ">
+            <div className="evolutionMusik ">
+              <div className="timeMusik flex mb-2">
+                <span className="startMusik" >{currentTimeM}</span>
+                <span className="endMusik ml-auto">{totalTimeM}</span>
+              </div>
+
+              <input type="range" id="progressMusik" name="null"
+                min="0"
+                max="100"
+                step="1"
+                value={progress}//
+                onChange={handleChange}
+                className="block w-full h-2 bg-gray-200 rounded-lg
+             cursor-pointer accent-blue-500                                                                                                                                        
+             "ref={inputRef} />
+            </div>
+            <div className="buttonsMusik flex justify-evenly mt-5 ">
+              <button className={`backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500`} onClick={(e) => changeSong(-1, e)} disabled={searchingSong}><FontAwesomeIcon icon={faBackward} /></button>
+              <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay(index)} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>
+              <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
+            </div>
+          </div>
+        </div>
+
+
+        {/*Animation de recherche*/}
         <div className={`messageSearchingMusik flex justify-start 
         h-50 rounded-lg text-lg  absolute cursor-pointer left-14  top-18 md:top-18 
         p-5  backdrop-blur-xl flex-col md:left-24 ${searchingSong ? "" : " hidden"}`}>
@@ -599,9 +621,6 @@ export default function Home() {
           </div>
         </div>
 
-
-
-
         {/*----erreur song pas trouvé -------------- */}
         <div className={`messageSearchingMusik flex justify-start 
         h-50 rounded-lg text-lg  absolute cursor-pointer left-14 
@@ -615,6 +634,7 @@ export default function Home() {
           </div>
         </div>
 
+        {/*erreur connexion.... */}
         <div className={`messageError flex justify-center items-center 
         h-6 text-lg  absolute cursor-pointer left-30  md:left-40  
         p-5 bg-rose-500 rounded-lg  ${isError ? "shake" : "hidden"}`}>
