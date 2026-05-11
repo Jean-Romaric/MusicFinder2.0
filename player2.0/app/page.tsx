@@ -79,7 +79,7 @@ export default function Home() {
     if (!audio || !img || !title || !artist) return;
 
 
-    if (audio.src == "https://musik-player2-0.vercel.app/null") { // changer ici pour production et local
+    if (audio.src == "http://localhost:3000/null") { // changer ici pour production et local
       audio.src = songs[music].link;
     }
 
@@ -563,7 +563,7 @@ export default function Home() {
            md:left-89
            ${searchingSong ? "hidden" : ""} 
         `}
-          onClick={() => setOpen(!open)}
+          onClick={() => setOpen(!open)}//vrai
         >
           {/*a ajouter disabled={true} q button  quand rcherche en cours*/}
           <FontAwesomeIcon icon={faAlignLeft} />
@@ -586,7 +586,9 @@ export default function Home() {
             ">
             <button
               className="text-white text-2xl hover:rotate-90 transition-all duration-300">
-              <FontAwesomeIcon icon={faXmark} />
+              <FontAwesomeIcon icon={faXmark}
+                onClick={() => setOpen(!open)}//faux
+              />
             </button>
           </div>
           <div id="" className="hide-scroll h-115" >
