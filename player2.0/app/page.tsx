@@ -10,7 +10,7 @@ import { faBackward } from '@fortawesome/free-solid-svg-icons';
 import { faMicrophone } from '@fortawesome/free-solid-svg-icons';
 import { faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { faAlignLeft } from '@fortawesome/free-solid-svg-icons';
-
+import {faXmark} from '@fortawesome/free-solid-svg-icons';
 
 
 import { songs } from "@/data/songs";
@@ -567,11 +567,16 @@ export default function Home() {
 
         {/*conteneur de lyrics*/}
         <div className="absolute  backdrop-blur-xl p-2 rounded-md">
+          <div className="closer  outline-2 outline-offset-2 outline-blue-500 flex justify-end ">
+            <button className="text-white text-2xl hover:rotate-90 transition-all duration-300">
+              <FontAwesomeIcon icon={faXmark} />
+            </button>
+          </div>
           <div id="popup" className="hide-scroll h-115" >
-           Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eum illo maxime a. Tenetur ducimus quo in praesentium ipsum nulla. Quo error earum voluptas, laborum ab quia consequuntur. Necessitatibus, eius deleniti?
-           Lorem ipsum dolor sit amet consectetur, adipisicing elit. Adipisci, nemo quos eligendi vitae accusantium sequi ad laboriosam temporibus accusamus aliquam hic, necessitatibus mollitia! Facilis eos sapiente maxime sed repellat quod.
-           Lorem ipsum dolor sit amet, consectetur adipisicing elit. Distinctio rem nihil eius repellendus nobis expedita earum, perferendis mollitia velit cupiditate in autem, placeat minus commodi nisi iusto sunt animi impedit.
-           Lorem ipsum dolor sit amet consectetur adipisicing elit. Alias quasi ducimus atque voluptatem earum ut voluptas commodi voluptate doloribus labore. Quisquam atque aspernatur fugit corrupti obcaecati, reprehenderit architecto natus repellendus!
+            Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eum illo maxime a. Tenetur ducimus quo in praesentium ipsum nulla. Quo error earum voluptas, laborum ab quia consequuntur. Necessitatibus, eius deleniti?
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Adipisci, nemo quos eligendi vitae accusantium sequi ad laboriosam temporibus accusamus aliquam hic, necessitatibus mollitia! Facilis eos sapiente maxime sed repellat quod.
+            Lorem ipsum dolor sit amet, consectetur adipisicing elit. Distinctio rem nihil eius repellendus nobis expedita earum, perferendis mollitia velit cupiditate in autem, placeat minus commodi nisi iusto sunt animi impedit.
+            Lorem ipsum dolor sit amet consectetur adipisicing elit. Alias quasi ducimus atque voluptatem earum ut voluptas commodi voluptate doloribus labore. Quisquam atque aspernatur fugit corrupti obcaecati, reprehenderit architecto natus repellendus!
           </div>
           <div className="controler backdrop-blur-3xl rounded-md  outline-2 outline-offset-2 outline-blue-500 h-30 pt-4 px-2 mb-5 ">
             <div className="evolutionMusik ">
