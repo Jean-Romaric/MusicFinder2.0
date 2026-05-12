@@ -13,10 +13,11 @@ import { faAlignLeft } from '@fortawesome/free-solid-svg-icons';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
 
 
-import { songs } from "@/data/songs";
+//import { songs } from "@/data/songs";
 import React, { use, useEffect, useRef, useState } from 'react';
 import { a, label, tr } from "framer-motion/client";
 import { title } from "process";
+import { Music } from "lucide-react";
 config.autoAddCss = false
 
 export default function Home() {
@@ -35,8 +36,8 @@ export default function Home() {
   let imgRef = useRef<HTMLImageElement | null>(null)   //React crée le DOM
   //<audio ref={audioRef} />, “ok, je vais attacher cet élément à audioRef”
   //audioRef equivaut mtn a l'element audio
-  let titleRef = useRef<HTMLHeadingElement>(null);
-  let artistRef = useRef<HTMLParagraphElement>(null);//valeur de depart dois etre null pour les elements
+  //let titleRef = useRef<HTMLHeadingElement>(null);
+  //let artistRef = useRef<HTMLParagraphElement>(null);//valeur de depart dois etre null pour les elements
   let inputRef = useRef<HTMLInputElement>(null);
 
   const [isPlay, setIsPlay] = useState(false);
@@ -71,25 +72,34 @@ export default function Home() {
     preview: string;
   } | null>(null)
 
+  type Music = {
+    title: string;
+    artist: string;
+    preview: string;
+    lyrics: string;
+    image: string;     
+  }
+  const [musicList, setMusicList] = useState<Music[]>([]);//Music[] tb d'objet music
 
   //joueur de song
   function togglePlay(music: number) {
     const audio = audioRef.current;
-    const img = imgRef.current;
-    const title = titleRef.current;
-    const artist = artistRef.current;
+   
+    if (!audio) {
+      console.log('element audio existe pas')
+      return
+    };
+   
+    console.log('Bonjour')
 
-    if (!audio || !img || !title || !artist) return;
+   // if (audio.src == "http://localhost:3000/null") { // changer ici pour production et local
+   //   audio.src = songs[music].link;
+   // }
 
 
-    if (audio.src == "https://musik-player2-0.vercel.app/null") { // changer ici pour production et local
-      audio.src = songs[music].link;
-    }
-
-
-    if (index !== music) {//  {/*Voici  } // Permer de passé d'une music a autre
-      audio.src = songs[music].link;
-    }
+    //if (index !== music) {//  {/*Voici  } // Permer de passé d'une music a autre
+   //   audio.src = songs[music].link;
+   // }
 
     if (audio.paused) { //paused = true (avant play), il indique l'etat actuel de la musique.
       //reprend là où ça s'est arrêté
@@ -104,18 +114,17 @@ export default function Home() {
   console.log("Rendu");
   //changeur de song
   function changeSong(step: number, e: React.MouseEvent<HTMLButtonElement>) {
-    const newIndex = (index + step + songs.length) % songs.length;
+    const newIndex = (index + step + musicList.length) % musicList.length;
     setIndex(newIndex); //remplacer la valeur de index par newIndex
     //togglePlay(newIndex);//valeur de newIndex
     //console.log("ds la function:", newIndex);
     const audio = audioRef.current;
     const img = imgRef.current;
-    const title = titleRef.current;//h1
-    const artist = artistRef.current;//p
+  
 
-    if (!audio || !img || !title || !artist) return;
-    audio.src = songs[newIndex].link;
-    img.src = songs[newIndex].image;
+    if (!audio || !img ) return;
+    audio.src = musicList[newIndex].preview;
+    img.src = musicList[newIndex].image;
     /* title.textContent = songs[newIndex].name; // textContent pour ecrire dans le contenu
      artist.textContent = songs[newIndex].artists;*/
     audio.play().catch(err => console.log(err));
@@ -134,7 +143,7 @@ export default function Home() {
     if (!audio) return;
 
     const handleEnded = () => { //Fin de musique "usic = newIndex"
-      const newIndex = (index + 1) % songs.length;
+      const newIndex = (index + 1) % musicList.length;
       setIndex(newIndex);
       console.log('Valeur de newIndex:', newIndex)
       console.log('index dans le useEffect:', index);
@@ -346,6 +355,7 @@ export default function Home() {
     }
   };
 
+  //Api lyrics
   const findLyricsSong = async (title: string, artist: string) => {
     try {
 
@@ -389,89 +399,56 @@ export default function Home() {
         return;
       }
 
-      
       setSongFromDeezer({
         image: song.album.cover_big,
         preview: song.preview,
       })
 
+      //construction d'objet music
+      const newMusic: Music = { //cette ver newMusic dois respecter la structure de music
+        title: song.title,
+        artist: song.artist.name,
+        preview: song.preview, 
+        lyrics: lyrics || "",
+        image: song.album.cover_big,
+        
+        
+      }
+      setMusicList((prev) => [...prev, newMusic]);
+
+
     } catch (err) {
       console.error(err);
     }
   };
+   console.log('Tableau de musique ', musicList);
+   console.log('titre musique:', musicList[index]?.preview);
 
-  /* useEffect(() => {
-   setIsValeur(valeur + 1)
-   console.log(valeur);
-   console.log("Effet exécuté à chaque rendu");
- });
-  /*useEffect(() => {
-     setIsValeur(valeur + 1)
-    console.log(valeur);
-    console.log("Effet exécuté au montage uniquement");
-  }, []);*/
-  /*useEffect(() => {
-    setIsValeur(valeur + 1)
-    console.log(valeur);
-    console.log("Le index a changé :", index);//mais garde la valeur de depart a chaque fois
-  }, [index]); // S'exécute uniquement si 'total' change
-  */
-  /*useEffect(() => {
-    // 1. Logique de l'effet (ex: appel API, souscription)
-    // console.log("Effet exécuté");
-    // console.log("fin Musik", audioRef.current.ended);
-
-    //togglePlay;
-
-
-
-   // console.log("audioElement hors de function:", audioRef.current.ended)
-
-    //if(!audioRef.current.ended){
-    //setIsPlay(false);
-    //}
-
-
-    //const audio = audioRef.current;
-    //if (!audio) return
-    //let musikEnd = audio.ended
-
-
-    return () => {
-      // 2. Fonction de nettoyage (cleanup) - Optionnelle (clearInterval...)
-      // S'exécute avant le prochain effet ou au démontage du composant
-      console.log("Nettoyage de l'effet");
-    };
-  }, []);*/
 
 
   return (
     <div className="h-dvh md:h-screen  bg-[url('/images/background2.jpg')] bg-center bg-cover ">
       <div className="boxMusik flex w-80 mt-13 md:mt-30 mx-auto relative md:w-100">
-        <audio src="null" className="song" ref={audioRef} />{/*src="null"*/}
-        <div className={`musikPlayer w-280  px-3 
-          rounded-lg backdrop-blur-xl 
-          shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]
-            pt-4 h-150
-            `}>
+        <audio src={musicList[0]?.preview} className="song" ref={audioRef} />{/*src="null"*/}
+        <div className={`musikPlayer w-280  px-3 {//ici}
+          rounded-lg backdrop-blur-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]
+            pt-4 `}>
           <div className="imgSong flex items-center justify-center rounded-full w-48 h-48 mx-auto bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)] ">
-            <img src={songFromDeezer?.image || defaultImage} 
+            <img src={musicList[index]?.image || defaultImage} 
             alt="son"
               className={` rounded-full w-45 h-45  ${isPlay ? "animate-spin [animation-duration:7000ms]" : ""}`}
               ref={imgRef}
             />      {/*Animation de rotation "animate-spin [animation-duration:7000ms]" */}
           </div>
-          {songRecon && (
-            <>
-              <h1 className="musikTitle pt-2 text-center text-2xl" ref={titleRef}>
-                {songRecon.title}
+
+              <h1 className="musikTitle pt-2 text-center text-2xl" >
+                {musicList[index]?.title}
               </h1>{/*{songs[index].title}*/}
-              <p className="musikArtist text-center" ref={artistRef}>
-                {songRecon.artist}
+              <p className="musikArtist text-center">
+                {musicList[index]?.artist}
               </p>{/*{songs[index].artist} */}
 
-            </>
-          )}
+          
 
           <div className="evolutionMusik ">
             <div className="timeMusik flex mb-2">
@@ -502,11 +479,9 @@ export default function Home() {
              ${musikFound ? "" : "hidden"}`
              }>{/*ici*/}
             <div className="
-            text-center 
-           mb-8 
-            font-bold text-center text-3xl">INFORMATIONS</div>
-            {songRecon && (
-              <>
+            text-center mt-3 mb-8 font-bold text-center text-3xl">INFORMATIONS</div>
+            
+              
                 <div className="px-5 md:px-6 space-y-3">
 
                   {/* Morceau */}
@@ -517,7 +492,7 @@ export default function Home() {
                     </span>
 
                     <span className="truncate">
-                      {songRecon.title}
+                      {musicList[index]?.title}
                     </span>
 
                   </div>
@@ -532,7 +507,7 @@ export default function Home() {
                     </span>
 
                     <span className="truncate">
-                      {songRecon.artist}
+                      {musicList[index]?.artist}
                     </span>
 
                   </div>
@@ -547,7 +522,7 @@ export default function Home() {
                     </span>
 
                     <span className="truncate">
-                      {songRecon.album}
+                      {/*songRecon.album*/}
                     </span>
 
                   </div>
@@ -562,7 +537,7 @@ export default function Home() {
                     </span>
 
                     <span className="truncate">
-                      {songRecon.sorti}
+                      {/*songRecon.sorti*/}
                     </span>
 
                   </div>
@@ -577,7 +552,7 @@ export default function Home() {
                     </span>
 
                     <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
-                      `${songRecon.title} ${songRecon.artist}`
+                      `${musicList[index]?.title} ${musicList[index]?.artist}`
                     )}`} className=" text-blue-400 cursor-pointer">
                       Voir sur YouTube
                     </a>
@@ -587,8 +562,7 @@ export default function Home() {
                   <hr className="md:w-80" />
 
                 </div>
-              </>
-            )}
+          
           </div>
           <p className="invisible">.</p>
         </div>
