@@ -47,6 +47,11 @@ export default function Home() {
 
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);//mm pas utilisé mediaRecorder.
   const [audioChunks, setAudioChunks] = useState<Blob[]>([]);//pas utilisé
+  const [open, setOpen] = useState(false);
+
+
+
+  // En relation avec Les API
   const [songRecon, setSongRecon] = useState<{
     title: string;
     artist: string;
@@ -55,18 +60,11 @@ export default function Home() {
     sorti: string;
     link: string;
   } | null>(null);//ici
-
-  const [open, setOpen] = useState(false);
-
-
-
-  // En relation avec Les API
-  const [apiBase, setApiBAse] = useState(null);
   const [isError, setIsError] = useState<boolean>(false); //ici
   const [searchingSong, setSearchingSong] = useState<boolean>(false);
   const [songNotFound, setsongNotFound] = useState<boolean>(false);
   const [musikFound, setmusikFound] = useState<boolean>(false);
-
+  const [lyrics, setLyrics] = useState<string | null>(null);
 
 
   //joueur de song
@@ -289,7 +287,7 @@ export default function Home() {
     formData.append("file", audioBlob);
 
     // token
-    formData.append("api_token", "4560ef6fe9f1c54f345e97a34e5dcd31");
+    formData.append("api_token", "343cd13d1b77bd3b94784475204e407e");
 
     try {
       const res = await fetch("https://api.audd.io/", {
@@ -304,9 +302,6 @@ export default function Home() {
       if (data.result) {
         console.log("Titre :", data.result.title);
         console.log("Artiste :", data.result.artist);
-
-        //navigator.vibrate(1000);
-
         const song = {
           title: data.result.title,
           artist: data.result.artist, // son contient nom de la m et l'artists
@@ -315,17 +310,19 @@ export default function Home() {
           sorti: data.result.release_date,
           link: data.song_link
         };
-
         //alert(`Titre du son :${song.title}`);
         setSearchingSong(false);
         setSongRecon(song);
         setmusikFound(true);
         navigator.vibrate?.(300);
-        //searchMusic(song);     //pr API  qui contien les de Sons 
+        findLyricsSong(song.title, song.artist);
+        getSongDeezer(song.title, song.artist);
+
 
 
       } else {
         console.log(" Musique pas reconnue");
+        console.log(data.result)
         setSearchingSong(false);
         navigator.vibrate?.(300);
         setsongNotFound(true);
@@ -344,11 +341,51 @@ export default function Home() {
     }
   };
 
-  const readLyrics = () => {
+  const findLyricsSong = async (title: string, artist: string) => {
+    try {
+
+      const res = await fetch(
+        `https://lrclib.net/api/get?track_name=${title}&artist_name=${artist}`
+      );
+
+      const data = await res.json();
+      console.log(data.syncedLyrics);
+      setLyrics(data.plainLyrics);
 
 
+    } catch (err) {
+      console.error("Erreur :", err);
+    }
 
   }
+
+const getSongDeezer = async (title: string, artist: string) => {
+  try {
+
+    const query = `artist:"${artist}" track:"${title}"`;
+
+    const res = await fetch(
+      `https://api.deezer.com/search?q=${encodeURIComponent(query)}`
+    );
+
+    const data = await res.json();
+
+    const song = data.data[0];
+
+    console.log({
+      title: song.title,
+      artist: song.artist.name,
+      cover: song.album.cover_big,
+      preview: song.preview,
+    });
+
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+
+
 
 
 
@@ -400,11 +437,7 @@ export default function Home() {
   }, []);*/
 
 
-
-
-
   return (
-
     <div className="h-dvh md:h-screen  bg-[url('/images/background2.jpg')] bg-center bg-cover ">
       <div className="boxMusik flex w-80 mt-13 md:mt-30 mx-auto relative md:w-100">
         <audio src="null" className="song" ref={audioRef} />
@@ -417,8 +450,17 @@ export default function Home() {
               ref={imgRef}
             />      {/*src = {songs[index].image} */} {/*Animation de rotation "animate-spin [animation-duration:7000ms]" */}
           </div>
-          <h1 className="musikTitle pt-2 text-center text-2xl" ref={titleRef}></h1>{/*{songs[index].title}*/}
-          <p className="musikArtist text-center" ref={artistRef}></p>{/*{songs[index].artist} */}
+          {songRecon && (
+            <>
+              <h1 className="musikTitle pt-2 text-center text-2xl" ref={titleRef}>
+                {songRecon.title}
+              </h1>{/*{songs[index].title}*/}
+              <p className="musikArtist text-center" ref={artistRef}>
+                {songRecon.artist}
+              </p>{/*{songs[index].artist} */}
+
+            </>
+          )}
 
           <div className="evolutionMusik ">
             <div className="timeMusik flex mb-2">
@@ -561,7 +603,7 @@ export default function Home() {
            cursor-pointer 
            left-68 top-2 
            md:left-89
-           ${searchingSong ? "hidden" : ""} 
+           ${musikFound ? "" : "hidden"} 
         `}
           onClick={() => setOpen(!open)}//vrai
         >
@@ -578,6 +620,8 @@ export default function Home() {
           duration-500 
           ease-in-out
           backdrop-blur-3xl
+          w-81
+          md:w-100
           ${open ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"}
         `}>
           <div className="closer  
@@ -593,11 +637,10 @@ export default function Home() {
               />
             </button>
           </div>
-          <div id="" className="hide-scroll h-115" >
-            Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eum illo maxime a. Tenetur ducimus quo in praesentium ipsum nulla. Quo error earum voluptas, laborum ab quia consequuntur. Necessitatibus, eius deleniti?
-            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Adipisci, nemo quos eligendi vitae accusantium sequi ad laboriosam temporibus accusamus aliquam hic, necessitatibus mollitia! Facilis eos sapiente maxime sed repellat quod.
-            Lorem ipsum dolor sit amet, consectetur adipisicing elit. Distinctio rem nihil eius repellendus nobis expedita earum, perferendis mollitia velit cupiditate in autem, placeat minus commodi nisi iusto sunt animi impedit.
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Alias quasi ducimus atque voluptatem earum ut voluptas commodi voluptate doloribus labore. Quisquam atque aspernatur fugit corrupti obcaecati, reprehenderit architecto natus repellendus!
+          <div id="" className="hide-scroll h-122 " >
+            <pre>
+              {lyrics}
+            </pre>
           </div>
           <div className="controler backdrop-blur-3xl rounded-md  outline-2 outline-offset-2 outline-blue-500 h-30 pt-4 px-2 mb-5 ">
             <div className="evolutionMusik ">
