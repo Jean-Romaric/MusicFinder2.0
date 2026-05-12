@@ -32,7 +32,7 @@ export default function Home() {
 
   //[react lie le code du haut vers le bas]
   let audioRef = useRef<HTMLAudioElement>(null); //l’élément <audio> n’existe pas encore au moment où React exécute le code
-  let imgRef = useRef<HTMLImageElement>(null)   //React crée le DOM
+  let imgRef = useRef<HTMLImageElement | null>(null)   //React crée le DOM
   //<audio ref={audioRef} />, “ok, je vais attacher cet élément à audioRef”
   //audioRef equivaut mtn a l'element audio
   let titleRef = useRef<HTMLHeadingElement>(null);
@@ -65,6 +65,11 @@ export default function Home() {
   const [songNotFound, setsongNotFound] = useState<boolean>(false);
   const [musikFound, setmusikFound] = useState<boolean>(false);
   const [lyrics, setLyrics] = useState<string | null>(null);
+  const defaultImage = "/images/onde1.png";
+  const [songFromDeezer, setSongFromDeezer] = useState<{
+    image: string;
+    preview: string;
+  } | null>(null)
 
 
   //joueur de song
@@ -359,38 +364,41 @@ export default function Home() {
 
   }
 
-const getSongDeezer = async (title: string, artist: string) => {
-  try {
+  const getSongDeezer = async (title: string, artist: string) => {
+    try {
 
-    const query = `artist:"${artist}" track:"${title}"`;
+      const query = `artist:"${artist}" track:"${title}"`;
+      const img = imgRef.current;
 
-    const res = await fetch(
-      `https://api.deezer.com/search?q=${encodeURIComponent(query)}`
-    );
+      const res = await fetch(
+        `https://corsproxy.io/?https://api.deezer.com/search?q=${encodeURIComponent(query)}`
+      );
 
-    const data = await res.json();
+      const data = await res.json();
+      const song = data.data[0];
 
-    const song = data.data[0];
+      console.log({
+        /*title: song.title,
+        artist: song.artist.name,*/
+        cover: song.album.cover_big,
+        preview: song.preview,
+      });
 
-    console.log({
-      title: song.title,
-      artist: song.artist.name,
-      cover: song.album.cover_big,
-      preview: song.preview,
-    });
+      if (!img) {
+        console.log("img n'existe pas")
+        return;
+      }
 
-  } catch (err) {
-    console.error(err);
-  }
-};
+      
+      setSongFromDeezer({
+        image: song.album.cover_big,
+        preview: song.preview,
+      })
 
-
-
-
-
-
-
-
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   /* useEffect(() => {
    setIsValeur(valeur + 1)
@@ -440,15 +448,18 @@ const getSongDeezer = async (title: string, artist: string) => {
   return (
     <div className="h-dvh md:h-screen  bg-[url('/images/background2.jpg')] bg-center bg-cover ">
       <div className="boxMusik flex w-80 mt-13 md:mt-30 mx-auto relative md:w-100">
-        <audio src="null" className="song" ref={audioRef} />
-        <div className={`musikPlayer w-280  px-3 {//ici}
-          rounded-lg backdrop-blur-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]
-            pt-4 `}>
+        <audio src="null" className="song" ref={audioRef} />{/*src="null"*/}
+        <div className={`musikPlayer w-280  px-3 
+          rounded-lg backdrop-blur-xl 
+          shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]
+            pt-4 h-150
+            `}>
           <div className="imgSong flex items-center justify-center rounded-full w-48 h-48 mx-auto bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)] ">
-            <img src="/images/onde1.png" alt={songs[index].title}
+            <img src={songFromDeezer?.image || defaultImage} 
+            alt="son"
               className={` rounded-full w-45 h-45  ${isPlay ? "animate-spin [animation-duration:7000ms]" : ""}`}
               ref={imgRef}
-            />      {/*src = {songs[index].image} */} {/*Animation de rotation "animate-spin [animation-duration:7000ms]" */}
+            />      {/*Animation de rotation "animate-spin [animation-duration:7000ms]" */}
           </div>
           {songRecon && (
             <>
@@ -483,8 +494,17 @@ const getSongDeezer = async (title: string, artist: string) => {
             <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay(index)} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>
             <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
           </div>
-          <div className={`musikWriter h-1/3 mt-4 hide-scroll rounded-md  outline-2 outline-offset-2 outline-blue-500    ${musikFound ? "" : "hidden"}`}>{/*ici*/}
-            <div className="text-center mt-3 mb-8 font-bold text-center text-3xl">INFORMATIONS</div>
+          <div className={`
+            musikWriter h-1/3 mt-4
+             hide-scroll rounded-md
+            outline-2 outline-offset-2
+             outline-blue-500 
+             ${musikFound ? "" : "hidden"}`
+             }>{/*ici*/}
+            <div className="
+            text-center 
+           mb-8 
+            font-bold text-center text-3xl">INFORMATIONS</div>
             {songRecon && (
               <>
                 <div className="px-5 md:px-6 space-y-3">
@@ -631,7 +651,7 @@ const getSongDeezer = async (title: string, artist: string) => {
           bg-[linear-gradient(120deg,_#fff,_#0170fe,_#11d2d9)]
             ">
             <button
-              className="text-white text-2xl hover:rotate-90 transition-all duration-300">
+              className="text-white text-2xl hover:rotate-90 transition-all duration-300 cursor-pointer ">
               <FontAwesomeIcon icon={faXmark}
                 onClick={() => setOpen(!open)}//faux
               />
