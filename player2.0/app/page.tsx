@@ -62,7 +62,7 @@ export default function Home() {
   const [musikFound, setmusikFound] = useState<boolean>(false);
   const [lyrics, setLyrics] = useState<string | null>(null);
   const defaultImage = "/images/onde1.png";
-  const defaultMusique = "/music/Stay.mp3"
+  const defaultMusique = "/music/voice_preview_girl.mp3"
   const [songFromDeezer, setSongFromDeezer] = useState<{
     image: string;
     preview: string;
@@ -349,6 +349,9 @@ export default function Home() {
       console.error(err);
       setIsError(true);
       navigator.vibrate?.([200, 50, 200]);
+      setTimeout(() => {
+        setIsError(false);
+      }, 2000);
       setSearchingSong(false);//Quand ya erreur de connection ect...
       console.log("Erreur API recheche son");
     }
@@ -425,6 +428,9 @@ export default function Home() {
       navigator.vibrate?.([200, 50, 200]);
       console.log("erreur: API Deezer")
       setIsError(true);
+      setTimeout(() => {
+        setIsError(false);
+      }, 2000);
     }
   };
 
@@ -660,7 +666,7 @@ export default function Home() {
           </div>
           <div id="" className="hide-scroll h-122 " >
             <pre className="p-3">
-              {lyrics}
+              {lyrics || "Veillez attendre svp  !"}
             </pre>
           </div>
           <div className="controler backdrop-blur-3xl rounded-md  outline-2 outline-offset-2 outline-blue-500 h-30 pt-4 px-2 mb-5 ">
