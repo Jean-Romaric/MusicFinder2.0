@@ -26,11 +26,6 @@ export default function Home() {
     '--i': string;
   };
 
-  type SongSearching = {
-    name: string;
-    artists: string;
-  };
-
   //[react lie le code du haut vers le bas]
   let audioRef = useRef<HTMLAudioElement>(null); //l’élément <audio> n’existe pas encore au moment où React exécute le code
   let imgRef = useRef<HTMLImageElement | null>(null)   //React crée le DOM
@@ -67,6 +62,7 @@ export default function Home() {
   const [musikFound, setmusikFound] = useState<boolean>(false);
   const [lyrics, setLyrics] = useState<string | null>(null);
   const defaultImage = "/images/onde1.png";
+  const defaultMusique = "/music/Stay.mp3"
   const [songFromDeezer, setSongFromDeezer] = useState<{
     image: string;
     preview: string;
@@ -77,29 +73,29 @@ export default function Home() {
     artist: string;
     preview: string;
     lyrics: string;
-    image: string;     
+    image: string;
+    sorti: string;
   }
   const [musicList, setMusicList] = useState<Music[]>([]);//Music[] tb d'objet music
 
-  //joueur de song
-  function togglePlay(music: number) {
+  //joueur de song //togglePlay(music: number){}
+  function togglePlay() {
     const audio = audioRef.current;
-   
+
     if (!audio) {
       console.log('element audio existe pas')
       return
     };
-   
+
     console.log('Bonjour')
 
-   // if (audio.src == "http://localhost:3000/null") { // changer ici pour production et local
-   //   audio.src = songs[music].link;
-   // }
-
+    // if (audio.src == "http://localhost:3000/null") { // changer ici pour production et local
+    //   audio.src = songs[music].link;
+    // }
 
     //if (index !== music) {//  {/*Voici  } // Permer de passé d'une music a autre
-   //   audio.src = songs[music].link;
-   // }
+    //   audio.src = songs[music].link;
+    // }
 
     if (audio.paused) { //paused = true (avant play), il indique l'etat actuel de la musique.
       //reprend là où ça s'est arrêté
@@ -119,12 +115,10 @@ export default function Home() {
     //togglePlay(newIndex);//valeur de newIndex
     //console.log("ds la function:", newIndex);
     const audio = audioRef.current;
-    const img = imgRef.current;
-  
 
-    if (!audio || !img ) return;
+
+    if (!audio) return;
     audio.src = musicList[newIndex].preview;
-    img.src = musicList[newIndex].image;
     /* title.textContent = songs[newIndex].name; // textContent pour ecrire dans le contenu
      artist.textContent = songs[newIndex].artists;*/
     audio.play().catch(err => console.log(err));
@@ -133,29 +127,35 @@ export default function Home() {
 
   // Effet pr jouer la musique suivante automatiquement à la fin de la musique actuelle
   useEffect(() => {
-    // 1. Logique de l'effet (ex: appel API, souscription)
 
-    //console.log("useEffect_01")
-    //index est initialisé à 0
-    //  Ce useEffect est exécuté pr la 1ére fs au montage et les autres fs que index change
-    //À chaque fois que index change → le useEffect se relance
     const audio = audioRef.current;
-    if (!audio) return;
+    const img = imgRef.current;
 
+    if (!audio) {
+      console.log("Element audio n'existe pas");
+      return
+    };
+    if (!img) {
+      console.log("Element audio n'existe pas");
+      return
+    };
     const handleEnded = () => { //Fin de musique "usic = newIndex"
+
+      //img.src = songFromDeezer?.image;
+
       const newIndex = (index + 1) % musicList.length;
       setIndex(newIndex);
-      console.log('Valeur de newIndex:', newIndex)
-      console.log('index dans le useEffect:', index);
+      //console.log('Valeur de newIndex:', newIndex)
+      //console.log('index dans le useEffect:', index);
 
-      togglePlay(newIndex);
+      //togglePlay(newIndex);
+      togglePlay();
+
     };           ///La musique se termine handleEnded s'exécute.
 
     audio.addEventListener('ended', handleEnded);
 
     return () => {
-      // 2. Fonction de nettoyage (cleanup) - Optionnelle (clearInterval...)
-      // S'exécute avant le prochain effet ou au démontage du composant
       audio.removeEventListener('ended', handleEnded);
       console.log("Nettoyage de l'useEffect_01");
     };
@@ -189,7 +189,6 @@ export default function Home() {
     audio.currentTime = (value / 100) * audio.duration;//transformer une position en % (0 → 100) en secondes réelles dans la musique
     setProgress(value); //mettre à jour l’état React progress avec la nouvelle valeur
   };
-
 
   //compteurs de temps musik
   useEffect(() => {
@@ -370,6 +369,8 @@ export default function Home() {
 
     } catch (err) {
       console.error("Erreur :", err);
+      setIsError(true);
+      console.log("erreur: API lyrics");
     }
 
   }
@@ -405,50 +406,65 @@ export default function Home() {
       })
 
       //construction d'objet music
-      const newMusic: Music = { //cette ver newMusic dois respecter la structure de music
-        title: song.title,
-        artist: song.artist.name,
-        preview: song.preview, 
-        lyrics: lyrics || "",
-        image: song.album.cover_big,
-        
-        
-      }
-      setMusicList((prev) => [...prev, newMusic]);
+      /* const newMusic: Music = { //cette ver newMusic dois respecter la structure de music
+         title: song.title,
+         artist: song.artist.name,
+         preview: song.preview,
+         lyrics: lyrics || "desolé pas disponible",
+         image: song.album.cover_big,
+         sorti: songRecon?.sorti || "pas disponible",
+       }
+       setMusicList([newMusic]);
+        console.log('Tableau de musique ', musicList);
+       console.log('titre musique:', musicList[index]?.preview);   
+       */
 
 
     } catch (err) {
       console.error(err);
+      navigator.vibrate?.([200, 50, 200]);
+      console.log("erreur: API Deezer")
+      setIsError(true);
     }
   };
-   console.log('Tableau de musique ', musicList);
-   console.log('titre musique:', musicList[index]?.preview);
+
 
 
 
   return (
     <div className="h-dvh md:h-screen  bg-[url('/images/background2.jpg')] bg-center bg-cover ">
       <div className="boxMusik flex w-80 mt-13 md:mt-30 mx-auto relative md:w-100">
-        <audio src={musicList[0]?.preview} className="song" ref={audioRef} />{/*src="null"*/}
+        <audio src={songFromDeezer?.preview || defaultMusique} className="song" ref={audioRef} />{/*src="null"*/}
         <div className={`musikPlayer w-280  px-3 {//ici}
           rounded-lg backdrop-blur-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]
             pt-4 `}>
           <div className="imgSong flex items-center justify-center rounded-full w-48 h-48 mx-auto bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)] ">
-            <img src={musicList[index]?.image || defaultImage} 
-            alt="son"
+            <img src={songFromDeezer?.image || defaultImage}
+              alt="son"
               className={` rounded-full w-45 h-45  ${isPlay ? "animate-spin [animation-duration:7000ms]" : ""}`}
               ref={imgRef}
             />      {/*Animation de rotation "animate-spin [animation-duration:7000ms]" */}
           </div>
 
-              <h1 className="musikTitle pt-2 text-center text-2xl" >
-                {musicList[index]?.title}
-              </h1>{/*{songs[index].title}*/}
-              <p className="musikArtist text-center">
-                {musicList[index]?.artist}
-              </p>{/*{songs[index].artist} */}
 
-          
+          {songRecon && (
+            <>
+              <h1 className="musikTitle pt-2 text-center text-2xl" >
+                {songRecon?.title}
+              </h1>
+            </>
+          )}
+
+
+          {songRecon && (
+            <>
+              <p className="musikTitle pt-2 text-center text-2xl" >
+                {songRecon?.artist}
+              </p>
+            </>
+          )}
+
+
 
           <div className="evolutionMusik ">
             <div className="timeMusik flex mb-2">
@@ -467,9 +483,9 @@ export default function Home() {
              "ref={inputRef} />
           </div>
           <div className="buttonsMusik flex justify-evenly mt-5 ">
-            <button className={`backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500`} onClick={(e) => changeSong(-1, e)} disabled={searchingSong}><FontAwesomeIcon icon={faBackward} /></button>
-            <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay(index)} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>
-            <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
+            <button className={`backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500 hidden`} onClick={(e) => changeSong(-1, e)} disabled={searchingSong}><FontAwesomeIcon icon={faBackward} /></button>
+            <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay()} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>{/*{() => togglePlay(index)}*/}
+            <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500 hidden" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
           </div>
           <div className={`
             musikWriter h-1/3 mt-4
@@ -477,92 +493,101 @@ export default function Home() {
             outline-2 outline-offset-2
              outline-blue-500 
              ${musikFound ? "" : "hidden"}`
-             }>{/*ici*/}
+          }>{/*ici*/}
             <div className="
             text-center mt-3 mb-8 font-bold text-center text-3xl">INFORMATIONS</div>
-            
-              
-                <div className="px-5 md:px-6 space-y-3">
 
-                  {/* Morceau */}
-                  <div className="grid grid-cols-[90px_1fr] items-center gap-2 ">
+            <div className="px-5 md:px-6 space-y-3">
 
-                    <span className="font-bold">
-                      Morceau:
-                    </span>
+              {/* Morceau */}
+              <div className="grid grid-cols-[90px_1fr] items-center gap-2 ">
 
+                <span className="font-bold">
+                  Morceau:
+                </span>
+
+                {songRecon && (
+                  <>
                     <span className="truncate">
-                      {musicList[index]?.title}
+                      {songRecon?.title}
                     </span>
+                  </>
+                )}
 
-                  </div>
+              </div>
 
-                  <hr className="md:w-80" />
+              <hr className="md:w-80" />
 
-                  {/* Artiste */}
-                  <div className="grid grid-cols-[90px_1fr] items-center gap-2">
+              {/* Artiste */}
+              <div className="grid grid-cols-[90px_1fr] items-center gap-2">
 
-                    <span className="font-bold">
-                      Artiste:
-                    </span>
+                <span className="font-bold">
+                  Artiste:
+                </span>
 
+                {songRecon && (
+                  <>
                     <span className="truncate">
-                      {musicList[index]?.artist}
+                      {songRecon?.artist}
                     </span>
+                  </>
+                )}
 
-                  </div>
-
-                  <hr className="md:w-80" />
-
-                  {/* Album */}
-                  <div className="grid grid-cols-[90px_1fr] items-center gap-2">
-
-                    <span className="font-bold">
-                      Album:
-                    </span>
-
+              </div>
+              <hr className="md:w-80" />
+              {/* Sortie */}
+              <div className="grid grid-cols-[90px_1fr] items-center gap-2">
+                <span className="font-bold">
+                  Album:
+                </span>
+                {songRecon && (
+                  <>
                     <span className="truncate">
-                      {/*songRecon.album*/}
+                      {songRecon?.album}
                     </span>
+                  </>
+                )}
+              </div>
 
-                  </div>
+              <hr className="md:w-80" />
 
-                  <hr className="md:w-80" />
+              {/* Sortie */}
+              <div className="grid grid-cols-[90px_1fr] items-center gap-2">
 
-                  {/* Sortie */}
-                  <div className="grid grid-cols-[90px_1fr] items-center gap-2">
-
-                    <span className="font-bold">
-                      Sorti:
-                    </span>
-
+                <span className="font-bold">
+                  Sorti:
+                </span>
+                {songRecon && (
+                  <>
                     <span className="truncate">
-                      {/*songRecon.sorti*/}
+                      {songRecon?.sorti}
                     </span>
+                  </>
+                )}
 
-                  </div>
+              </div>
 
-                  <hr className="md:w-80" />
+              <hr className="md:w-80" />
 
-                  {/* Lien */}
-                  <div className="grid grid-cols-[90px_1fr] items-center gap-2">
+              {/* Lien */}
+              <div className="grid grid-cols-[90px_1fr] items-center gap-2">
 
-                    <span className="font-bold">
-                      Lien:
-                    </span>
+                <span className="font-bold">
+                  Lien:
+                </span>
 
-                    <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
-                      `${musicList[index]?.title} ${musicList[index]?.artist}`
-                    )}`} className=" text-blue-400 cursor-pointer">
-                      Voir sur YouTube
-                    </a>
+                <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+                  `${songRecon?.title} ${songRecon?.artist}`
+                )}`} className=" text-blue-400 cursor-pointer">
+                  Voir sur YouTube
+                </a>
 
-                  </div>
+              </div>
 
-                  <hr className="md:w-80" />
+              <hr className="md:w-80" />
 
-                </div>
-          
+            </div>
+
           </div>
           <p className="invisible">.</p>
         </div>
@@ -572,7 +597,8 @@ export default function Home() {
         searchMusik flex 
         justify-center 
         items-center 
-        w-10 h-12 
+        w-7 h-11
+        md:w-10 md:h-12 
         bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)]
           text-2xl rounded-full absolute
            cursor-pointer animate-pulse
@@ -591,12 +617,13 @@ export default function Home() {
         searchMusik flex 
         justify-center 
         items-center 
-        w-10 h-12 
+        w-7 h-11 
+        md:w-10 md:h-12 
         bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)]
           text-2xl rounded-full absolute
            cursor-pointer 
-           left-68 top-2 
-           md:left-89
+           left-70 top-2 
+           md:left-88
            ${musikFound ? "" : "hidden"} 
         `}
           onClick={() => setOpen(!open)}//vrai
@@ -632,7 +659,7 @@ export default function Home() {
             </button>
           </div>
           <div id="" className="hide-scroll h-122 " >
-            <pre>
+            <pre className="p-3">
               {lyrics}
             </pre>
           </div>
@@ -655,7 +682,7 @@ export default function Home() {
             </div>
             <div className="buttonsMusik flex justify-evenly mt-5">
               <button className={`backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500`} onClick={(e) => changeSong(-1, e)} disabled={searchingSong}><FontAwesomeIcon icon={faBackward} /></button>
-              <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay(index)} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>
+              <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay()} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>
               <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
             </div>
           </div>
