@@ -19,6 +19,9 @@ import { a, label, tr } from "framer-motion/client";
 import { title } from "process";
 import { Music } from "lucide-react";
 config.autoAddCss = false
+import VoiceAnimation from "@/components/VoiceAnimation";
+
+
 
 export default function Home() {
 
@@ -42,7 +45,6 @@ export default function Home() {
   const [currentTimeM, setCurrentTimeM] = useState("00:00");
 
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);//mm pas utilisé mediaRecorder.
-  const [audioChunks, setAudioChunks] = useState<Blob[]>([]);//pas utilisé
   const [open, setOpen] = useState(false);
 
 
@@ -77,6 +79,15 @@ export default function Home() {
     sorti: string;
   }
   const [musicList, setMusicList] = useState<Music[]>([]);//Music[] tb d'objet music
+
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  function playAudio() {
+    if (!audioRef.current) return;
+
+    audioRef.current.play();
+  }
+
 
   //joueur de song //togglePlay(music: number){}
   function togglePlay() {
@@ -421,8 +432,6 @@ export default function Home() {
         console.log('Tableau de musique ', musicList);
        console.log('titre musique:', musicList[index]?.preview);   
        */
-
-
     } catch (err) {
       console.error(err);
       navigator.vibrate?.([200, 50, 200]);
@@ -438,10 +447,10 @@ export default function Home() {
 
 
   return (
-    
+
     <div className="h-dvh md:h-screen  bg-[url('/images/background2.jpg')] bg-center bg-cover ">
       <div className="boxMusik flex w-80 mt-13 md:mt-30 mx-auto relative md:w-100">
-        <audio src={songFromDeezer?.preview || defaultMusique} className="song" ref={audioRef} />{/*src="null"*/}
+        {/*<audio src={songFromDeezer?.preview || defaultMusique} className="song" ref={audioRef} /> */}{/*src="null"*/}
         <div className={`musikPlayer w-280  px-3 {//ici}
           rounded-lg backdrop-blur-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]
             pt-4 `}>
@@ -693,6 +702,33 @@ export default function Home() {
           </div>
         </div>
 
+        {/*Animation de parole instruction*/}
+        <div className={`flex justify-center items-center 
+          absolute  left-15  top-3 md:top-3
+        p-5  backdrop-blur-xl flex-col md:left-24  rounded-full w-50 h-50 z-40
+        ${musikFound ?  "hidden" : " "}
+        ${ searchingSong ? "hidden" : " "}
+        `}>
+          <p className={`font-[Roboto]`}>Bonjour</p>
+              <audio
+                ref={audioRef}
+                src={songFromDeezer?.preview || defaultMusique  }
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => setIsPlaying(false)}
+              />
+
+              {/* Appel du composant */}
+              <VoiceAnimation isPlaying={isPlaying} />
+
+             {/*<button
+                onClick={playAudio}
+                className="mt-5 px-5 py-2 bg-cyan-500 rounded-xl"
+              >
+                Jouer la voix
+              </button> */} 
+          
+        </div>
 
         {/*Animation de recherche*/}
         <div className={`messageSearchingMusik flex justify-start 
@@ -729,7 +765,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/*erreur connexion.... */}
+        {/*erreurs connexion.... */}
         <div className={`messageError flex justify-center items-center 
         h-6 text-lg  absolute cursor-pointer left-30  md:left-40  
         p-5 bg-rose-500 rounded-lg  ${isError ? "shake" : "hidden"}`}>
