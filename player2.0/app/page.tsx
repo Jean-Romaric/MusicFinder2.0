@@ -414,6 +414,8 @@ export default function Home() {
         return;
       }
 
+      //if(song.length){}
+
       setSongFromDeezer({
         image: song.album.cover_big,
         preview: song.preview,
@@ -673,7 +675,7 @@ export default function Home() {
             </button>
           </div>
           <div id="" className="hide-scroll h-122 " >
-            <pre className="p-3">
+            <pre className="p-3 whitespace-pre-wrap">
               {lyrics || "Veillez attendre pour le Lyrics svp  !"}
             </pre>
           </div>

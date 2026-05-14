@@ -12,8 +12,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+
+
 export const metadata: Metadata = {
-  title: "Musique_Finder",
+   icons: {
+    icon: "/images/onde1.png",
+  },
+  title: "Music Finder",
   description: "Appmication de recheche de musique microphone",
 };
 
