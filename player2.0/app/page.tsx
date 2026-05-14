@@ -390,7 +390,7 @@ export default function Home() {
 
       const data = await res.json();
       const song = data.data[0];
-
+      console.log("Donnée obtenu:", data);
       console.log({
         /*title: song.title,
         artist: song.artist.name,*/
@@ -438,6 +438,7 @@ export default function Home() {
 
 
   return (
+    
     <div className="h-dvh md:h-screen  bg-[url('/images/background2.jpg')] bg-center bg-cover ">
       <div className="boxMusik flex w-80 mt-13 md:mt-30 mx-auto relative md:w-100">
         <audio src={songFromDeezer?.preview || defaultMusique} className="song" ref={audioRef} />{/*src="null"*/}
@@ -451,8 +452,6 @@ export default function Home() {
               ref={imgRef}
             />      {/*Animation de rotation "animate-spin [animation-duration:7000ms]" */}
           </div>
-
-
           {songRecon && (
             <>
               <h1 className="musikTitle pt-2 text-center text-2xl" >
@@ -666,7 +665,7 @@ export default function Home() {
           </div>
           <div id="" className="hide-scroll h-122 " >
             <pre className="p-3">
-              {lyrics || "Veillez attendre svp  !"}
+              {lyrics || "Veillez attendre pour le Lyrics svp  !"}
             </pre>
           </div>
           <div className="controler backdrop-blur-3xl rounded-md  outline-2 outline-offset-2 outline-blue-500 h-30 pt-4 px-2 mb-5 ">
@@ -687,9 +686,9 @@ export default function Home() {
              "ref={inputRef} />
             </div>
             <div className="buttonsMusik flex justify-evenly mt-5">
-              <button className={`backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500`} onClick={(e) => changeSong(-1, e)} disabled={searchingSong}><FontAwesomeIcon icon={faBackward} /></button>
+              <button className={`backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500 hidden`} onClick={(e) => changeSong(-1, e)} disabled={searchingSong}><FontAwesomeIcon icon={faBackward} /></button>
               <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay()} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>
-              <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
+              <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500 hidden" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
             </div>
           </div>
         </div>
