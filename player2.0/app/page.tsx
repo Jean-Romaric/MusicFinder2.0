@@ -79,12 +79,11 @@ export default function Home() {
     sorti: string;
   }
   const [musicList, setMusicList] = useState<Music[]>([]);//Music[] tb d'objet music
-
   const [isPlaying, setIsPlaying] = useState(false);
+  const [showAlert, setShowAlert] = useState(true);
 
   function playAudio() {
     if (!audioRef.current) return;
-
     audioRef.current.play();
   }
 
@@ -388,7 +387,7 @@ export default function Home() {
     }
 
   }
-
+  //api Deezer
   const getSongDeezer = async (title: string, artist: string) => {
     try {
 
@@ -445,6 +444,12 @@ export default function Home() {
     }
   };
 
+  //Message de defaillance
+  useEffect(() => {
+    setTimeout(() => {
+      setShowAlert(false);
+    }, 6000);
+  }, []);
 
 
 
@@ -708,28 +713,29 @@ export default function Home() {
         <div className={`flex justify-center items-center 
           absolute  left-15  top-3 md:top-3
         p-5  backdrop-blur-xl flex-col md:left-24  rounded-full w-50 h-50 z-40
-        ${musikFound ?  "hidden" : " "}
-        ${ searchingSong ? "hidden" : " "}
+        md:w-51 md:h-51
+        ${musikFound ? "hidden" : " "}
+        ${searchingSong ? "hidden" : " "}
         `}>
           <p className={`font-[Roboto]`}>Bonjour</p>
-              <audio
-                ref={audioRef}
-                src={songFromDeezer?.preview || defaultMusique  }
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
-                onEnded={() => setIsPlaying(false)}
-              />
+          <audio
+            ref={audioRef}
+            src={songFromDeezer?.preview || defaultMusique}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+            onEnded={() => setIsPlaying(false)}
+          />
 
-              {/* Appel du composant */}
-              <VoiceAnimation isPlaying={isPlaying} />
+          {/* Appel du composant */}
+          <VoiceAnimation isPlaying={isPlaying} />
 
-             {/*<button
+          {/*<button
                 onClick={playAudio}
                 className="mt-5 px-5 py-2 bg-cyan-500 rounded-xl"
               >
                 Jouer la voix
-              </button> */} 
-          
+              </button> */}
+
         </div>
 
         {/*Animation de recherche*/}
@@ -773,7 +779,13 @@ export default function Home() {
         p-5 bg-rose-500 rounded-lg  ${isError ? "shake" : "hidden"}`}>
           <p className="">Erreur</p>
         </div>
-
+        {
+          showAlert && (
+            <div className="fixed top-20 md:top-50 left-1/2 -translate-x-1/2 bg-black/80 text-white px-4 py-3 rounded-xl z-50">
+              Certaines musiques peuvent ne pas être lues à cause des limitations des services utilisés, mais les informations resteront disponibles.
+            </div>
+          )
+        }
       </div>
     </div>
 

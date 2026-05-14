@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     icon: "/images/onde1.png",
   },
   title: "Music Finder",
-  description: "Appmication de recheche de musique microphone",
+  description: "Application de recheche musique",
 };
 
 export default function RootLayout({
