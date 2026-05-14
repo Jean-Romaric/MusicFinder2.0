@@ -105,3 +105,14 @@ body {
 .animate-wave3 {
   animation: wave2 1s ease-in-out 0.4s infinite;
 }
+
+/* Cache la barre de défilement pour Chrome, Safari et Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cache la barre de défilement pour IE, Edge et Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE et Edge */
+  scrollbar-width: none;  /* Firefox */
+}

@@ -46,6 +46,7 @@ export default function Home() {
 
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);//mm pas utilisé mediaRecorder.
   const [open, setOpen] = useState(false);
+  const [previewSonNotFound, setPreviewSonNotFound] = useState(false);
 
 
 
@@ -188,7 +189,6 @@ export default function Home() {
       audio.removeEventListener("timeupdate", updateProgress);
     };
   }, []);//On ajoute l’écouteur une seule fois 
-
 
   //Modificateur de position du slider
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -413,7 +413,16 @@ export default function Home() {
         return;
       }
 
-      //if(song.length){}
+     /* if (data.data[0] == 0) {// quand ya rien dans le tb 
+        const audio = audioRef.current;
+        if (!audio) {
+          console.log('element audio existe pas')
+          return
+        };
+        audio.pause();
+        setPreviewSonNotFound(true);
+
+      }*/
 
       setSongFromDeezer({
         image: song.album.cover_big,
@@ -455,7 +464,7 @@ export default function Home() {
 
   return (
 
-    <div className="h-dvh md:h-screen  bg-[url('/images/background2.jpg')] bg-center bg-cover ">
+    <div className="h-dvh md:h-screen  bg-[url('/images/background2.jpg')] bg-center bg-cover no-scrollbar overflow-y-scroll ">
       <div className="boxMusik flex w-80 mt-13 md:mt-30 mx-auto relative md:w-100">
         {/*<audio src={songFromDeezer?.preview || defaultMusique} className="song" ref={audioRef} /> */}{/*src="null"*/}
         <div className={`musikPlayer w-280  px-3 {//ici}
@@ -716,6 +725,7 @@ export default function Home() {
         md:w-51 md:h-51
         ${musikFound ? "hidden" : " "}
         ${searchingSong ? "hidden" : " "}
+        
         `}>
           <p className={`font-[Roboto]`}>Bonjour</p>
           <audio
@@ -740,7 +750,7 @@ export default function Home() {
 
         {/*Animation de recherche*/}
         <div className={`messageSearchingMusik flex justify-start 
-        h-50 rounded-lg text-lg  absolute cursor-pointer left-14  top-18 md:top-18 
+        h-50 rounded-lg text-lg  absolute cursor-pointer left-14  top-5 md:top-4 
         p-5  backdrop-blur-xl flex-col md:left-24 ${searchingSong ? "" : " hidden"}`}>
           <p className={`font-[Roboto]`}>Recheche en cours...</p>
           <div className={`w-full flex flex-col items-center justify-center   ${searchingSong ? "" : "hidden"}  ${songNotFound ? "hidden" : " "}`}>{/**/}
