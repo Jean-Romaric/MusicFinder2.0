@@ -61,7 +61,7 @@ export default function Home() {
   } | null>(null);//ici
   const [isError, setIsError] = useState<boolean>(false); //ici
   const [searchingSong, setSearchingSong] = useState<boolean>(false);
-  const [songNotFound, setsongNotFound] = useState<boolean>(false);
+  const [songNotFound, setsongNotFound] = useState<boolean>(false);//ici
   const [musikFound, setmusikFound] = useState<boolean>(false);
   const [lyrics, setLyrics] = useState<string | null>(null);
   const defaultImage = "/images/onde1.png";
@@ -694,6 +694,12 @@ export default function Home() {
           </div>
         </div>
 
+
+
+          {/*ici */}
+
+
+
         {/*Animation de parole instruction*/}
         <div className={`
         flex justify-center items-center 
@@ -705,7 +711,8 @@ export default function Home() {
         ${musikFound ? "hidden" : " "}
         ${searchingSong ? "hidden" : " "}
         `}>
-          <p className={`font-[Audiowide]mb-6 text-2xl md:text-3xl font-bold`} >Bonjour</p>
+          <p className={`font-[Audiowide]mb-6 text-2xl md:text-3xl font-bold
+            hidden ` } >Bonjour</p>
           <audio
             ref={audioRef}
             src={songFromDeezer?.preview || defaultMusique}
@@ -751,7 +758,9 @@ export default function Home() {
         {/*----erreur song pas trouvé -------------- */}
         <div className={`messageSearchingMusik flex justify-start 
         h-50 rounded-lg text-lg  absolute cursor-pointer left-14 
-        p-5  backdrop-blur-xl flex-col md:left-24 top-18 md:top-18  ${songNotFound ? "" : " hidden"}`}>
+        p-5  backdrop-blur-xl flex-col 
+        md:left-24 top-18 md:top-18 z-55
+         ${songNotFound ? "" : " hidden"}`}>
 
           <p className={` font-[Roboto] `}>{/*false premiier clic*/}
             Musique pas reconnue
