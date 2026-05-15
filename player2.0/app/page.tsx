@@ -408,11 +408,12 @@ export default function Home() {
     if (!data.data || data.data.length === 0) {
       console.log("Aucune musique trouvée");
       alert("Aucune musique trouvée");
+          alert(JSON.stringify(data));
+
 
       return;
     }
 
-    alert(JSON.stringify(data));
 
     const song = data.data[0];
 
