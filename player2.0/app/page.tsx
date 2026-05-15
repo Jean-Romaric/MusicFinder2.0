@@ -450,7 +450,7 @@ export default function Home() {
        */
     } catch (err) {
       console.error(err);
-      alert(err);
+      //alert(err);
       navigator.vibrate?.([200, 50, 200]);
       console.log("erreur: API Deezer")
       setIsError(true);
