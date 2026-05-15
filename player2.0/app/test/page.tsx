@@ -1,35 +1,54 @@
-'use client';
-import { useState } from "react";
+"use client";
 
-export default function Lyrics (){
- 
-    const [Lyrics, setLyrics] = useState<string|null>(null);
-    const [isError, setIsError] = useState<boolean>(false);
+import { useEffect, useRef, useState } from "react";
 
+export default function MicVisualizer() {
+  const [bars, setBars] = useState(Array(20).fill(10));
+  const audioRef = useRef(null);
 
-    const findLyricsSong = async (title: string, artist: string) => {
-    try {
+  useEffect(() => {
+    async function startMic() {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+      });
 
-      const res = await fetch(
-        `https://lrclib.net/api/get?track_name=${title}&artist_name=${artist}`
-      );
+      const audioContext = new AudioContext();
+      const source = audioContext.createMediaStreamSource(stream);
+      const analyser = audioContext.createAnalyser();
 
-      const data = await res.json();
-      console.log(data.syncedLyrics);
-      setLyrics(data.plainLyrics);
+      analyser.fftSize = 64;
 
+      source.connect(analyser);
 
-    } catch (err) {
-      console.error("Erreur :", err);
-      setIsError(true);
-      console.log("erreur: API lyrics");
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+      const update = () => {
+        analyser.getByteFrequencyData(dataArray);
+
+        const newBars = Array.from(dataArray.slice(0, 20)).map(
+          (v) => (v / 255) * 100
+        );
+
+        setBars(newBars);
+
+        requestAnimationFrame(update);
+      };
+
+      update();
     }
 
-  }
+    startMic();
+  }, []);
 
-    return(
-        <>
-
-        </>
-    )
+  return (
+    <div className="flex items-end gap-1 h-32">
+      {bars.map((height, i) => (
+        <div
+          key={i}
+          className="w-2 bg-blue-500 rounded-full transition-all duration-75"
+          style={{ height: `${height}px` }}
+        />
+      ))}
+    </div>
+  );
 }

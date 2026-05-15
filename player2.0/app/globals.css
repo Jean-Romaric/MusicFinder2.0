@@ -106,14 +106,41 @@ body {
   animation: wave2 1s ease-in-out 0.4s infinite;
 }
 
-/* Cache la barre de défilement pour Chrome, Safari et Opera */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
-/* Cache la barre de défilement pour IE, Edge et Firefox */
+
 .no-scrollbar {
-  -ms-overflow-style: none;  /* IE et Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;  
+  scrollbar-width: none;  
 }
 
+a, button, input, textarea {
+  outline: none; 
+}
+
+.imgSong  {
+  -webkit-user-select: none; 
+  -ms-user-select: none;    
+  user-select: none;         
+}
+
+.musikTitle   {
+  -webkit-user-select: none; 
+  -ms-user-select: none;    
+  user-select: none;         
+}
+
+
+.startMusik   {
+  -webkit-user-select: none; 
+  -ms-user-select: none;    
+  user-select: none;         
+}
+
+.endMusik   {
+  -webkit-user-select: none; 
+  -ms-user-select: none;    
+  user-select: none;         
+}

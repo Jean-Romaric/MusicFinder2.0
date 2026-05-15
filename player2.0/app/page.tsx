@@ -20,6 +20,7 @@ import { title } from "process";
 import { Music } from "lucide-react";
 config.autoAddCss = false
 import VoiceAnimation from "@/components/VoiceAnimation";
+import SongAnimation from "@/components/SongAnimation";
 
 
 
@@ -63,7 +64,7 @@ export default function Home() {
   const [searchingSong, setSearchingSong] = useState<boolean>(false);
   const [songNotFound, setsongNotFound] = useState<boolean>(false);//ici
   const [musikFound, setmusikFound] = useState<boolean>(false);
-  console.log(musikFound);
+  //console.log(musikFound);
   const [lyrics, setLyrics] = useState<string | null>(null);
   const defaultImage = "/images/onde1.png";
   const defaultMusique = "/music/voice_preview_girl.mp3"
@@ -433,13 +434,13 @@ export default function Home() {
   };
   //Message de defaillance
 
-  useEffect(() => {
+  /*useEffect(() => {
     alert(
       "Certaines musiques peuvent ne pas être lues  à cause des limitations des services utilisés, mais les informations de la chanson resteront disponibles. Merci."
     );
 
 
-  }, []);
+  }, []);*/
 
   return (
 
@@ -740,23 +741,13 @@ export default function Home() {
 
         {/*Animation de recherche*/}
         <div className={`messageSearchingMusik flex justify-start 
-        h-50 rounded-lg text-lg  absolute cursor-pointer left-14  top-5 md:top-4 
-        p-5  backdrop-blur-xl flex-col md:left-24 ${searchingSong ? "" : " hidden"}`}>
+        h-50 rounded-lg text-lg  absolute cursor-pointer left-14  top-3 md:top-4 
+        p-5  backdrop-blur-xl flex-col md:left-24 ${searchingSong ? "" : "hidden"}
+        w-50
+        `}>{/*ici*/}
           <p className={`font-[Roboto]`}>Recheche en cours...</p>
-          <div className={`w-full flex flex-col items-center justify-center   ${searchingSong ? "" : "hidden"}  ${songNotFound ? "hidden" : " "}`}>{/**/}
-            <div className=" flex flex-row gap-x-2 items-center justify-center ">
-              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.1s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-15 bg-blue-500" style={{ '--i': '.2s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.4s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-11 bg-blue-500" style={{ '--i': '.7s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-23 bg-blue-500" style={{ '--i': '.6s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-35 bg-blue-500" style={{ '--i': '.5s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-23 bg-blue-500" style={{ '--i': '.6s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-11 bg-blue-500" style={{ '--i': '.7s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.4s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-15 bg-blue-500" style={{ '--i': '.2s' } as CSSVars}></div>
-              <div className="wave rounded-full w-2 h-7 bg-blue-500" style={{ '--i': '.1s' } as CSSVars}></div>
-            </div>
+          <div className={`w-full flex flex-col items-center justify-center   ${searchingSong ? "" : "hidden"}  ${songNotFound ? "hidden" : " "}`}>{/*ici*/}
+            <SongAnimation/>
           </div>
         </div>
 
@@ -764,11 +755,11 @@ export default function Home() {
         <div className={`messageSearchingMusik flex justify-start 
         h-50 rounded-lg text-lg  absolute cursor-pointer left-14 
         p-5  backdrop-blur-xl flex-col 
-        md:left-24 top-18 md:top-18 z-55
-         ${songNotFound ? "" : " hidden"}`}>
+        md:left-24 top-3 md:top-4 z-55
+         ${songNotFound ? "" : "hidden"}`}>
 
           <p className={` font-[Roboto] `}>{/*false premiier clic*/}
-            Musique pas reconnue
+            .Musique pas reconnue
           </p>
           <div className={`nusicNotFound flex justify-center mt-4 font-[Roboto] `}>{/*not found [hidden]*/}
             <FontAwesomeIcon icon={faCircleExclamation} size="5x" />
@@ -778,7 +769,7 @@ export default function Home() {
         {/*erreurs connexion.... */}
         <div className={`messageError flex justify-center items-center 
         h-6 text-lg  absolute cursor-pointer left-30  md:left-40  
-        p-5 bg-rose-500 rounded-lg  ${isError ? "shake" : "hidden"}`}>
+        p-5 bg-rose-500 rounded-lg  ${isError ? "shake" : "hidden"} z-70`}>
           <p className="">Erreur</p>
         </div>
 
