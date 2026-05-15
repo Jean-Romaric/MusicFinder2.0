@@ -383,7 +383,7 @@ export default function Home() {
     } catch (err) {
       console.error("Erreur :", err);
       setIsError(true);
-       setTimeout(() => {
+      setTimeout(() => {
         setIsError(false);
       }, 2000);
       console.log("erreur: API lyrics");
@@ -391,82 +391,52 @@ export default function Home() {
 
   }
   //api Deezer
-  const getSongDeezer = async (title: string, artist: string) => {
-    try {
+ const getSongDeezer = async (title: string, artist: string) => {
+  try {
 
-      const query = `artist:"${artist}" track:"${title}"`;
-      const img = imgRef.current;
+    const query = `artist:"${artist}" track:"${title}"`;
 
-      const res = await fetch(
-        `https://corsproxy.io/?https://api.deezer.com/search?q=${encodeURIComponent(query)}`
-      );
+    const res = await fetch(
+      `https://corsproxy.io/?https://api.deezer.com/search?q=${encodeURIComponent(query)}`
+    );
 
-      const data = await res.json();
-      const song = data.data[0];
-      console.log("Donnée obtenu:", data);
-      console.log({
-        /*title: song.title,
-        artist: song.artist.name,*/
-        cover: song.album.cover_big,
-        preview: song.preview,
-      });
+    const data = await res.json();
 
-      if (!img) {
-        console.log("img n'existe pas")
-        return;
-      }
+    console.log("Donnée obtenu:", data);
 
-     /* if (data.data[0] == 0) {// quand ya rien dans le tb 
-        const audio = audioRef.current;
-        if (!audio) {
-          console.log('element audio existe pas')
-          return
-        };
-        audio.pause();
-        setPreviewSonNotFound(true);
+    //   data[0]
+    if (!data.data || data.data.length === 0) {
+      console.log("Aucune musique trouvée");
+      alert("Aucune musique trouvée");
 
-      }*/
-
-      alert(data.data[0]);
-
-
-      setSongFromDeezer({
-        image: song.album.cover_big,
-        preview: song.preview,
-      })
-
-      //construction d'objet music
-      /* const newMusic: Music = { //cette ver newMusic dois respecter la structure de music
-         title: song.title,
-         artist: song.artist.name,
-         preview: song.preview,
-         lyrics: lyrics || "desolé pas disponible",
-         image: song.album.cover_big,
-         sorti: songRecon?.sorti || "pas disponible",
-       }
-       setMusicList([newMusic]);
-        console.log('Tableau de musique ', musicList);
-       console.log('titre musique:', musicList[index]?.preview);   
-       */
-    } catch (err) {
-      console.error(err);
-      //alert(err);
-      navigator.vibrate?.([200, 50, 200]);
-      console.log("erreur: API Deezer")
-      setIsError(true);
-      setTimeout(() => {
-        setIsError(false);
-      }, 2000);
+      return;
     }
-  };
 
+    alert(JSON.stringify(data));
+
+    const song = data.data[0];
+
+    console.log({
+      cover: song.album.cover_big,
+      preview: song.preview,
+    });
+
+    setSongFromDeezer({
+      image: song.album.cover_big,
+      preview: song.preview,
+    });
+
+  } catch (err) {
+    console.error(err);
+  }
+};
   //Message de defaillance
- 
+
   useEffect(() => {
-  alert(
-    "Certaines musiques peuvent ne pas être lues  à cause des limitations des services utilisés, mais les informations de la chanson resteront disponibles. Merci."
-  );
-}, []);
+    alert(
+      "Certaines musiques peuvent ne pas être lues  à cause des limitations des services utilisés, mais les informations de la chanson resteront disponibles. Merci."
+    );
+  }, []);
 
   return (
 
@@ -797,7 +767,7 @@ export default function Home() {
         p-5 bg-rose-500 rounded-lg  ${isError ? "shake" : "hidden"}`}>
           <p className="">Erreur</p>
         </div>
-      
+
       </div>
     </div>
 
