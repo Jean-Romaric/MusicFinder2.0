@@ -63,6 +63,7 @@ export default function Home() {
   const [searchingSong, setSearchingSong] = useState<boolean>(false);
   const [songNotFound, setsongNotFound] = useState<boolean>(false);//ici
   const [musikFound, setmusikFound] = useState<boolean>(false);
+  console.log(musikFound);
   const [lyrics, setLyrics] = useState<string | null>(null);
   const defaultImage = "/images/onde1.png";
   const defaultMusique = "/music/voice_preview_girl.mp3"
@@ -436,6 +437,8 @@ export default function Home() {
     alert(
       "Certaines musiques peuvent ne pas être lues  à cause des limitations des services utilisés, mais les informations de la chanson resteront disponibles. Merci."
     );
+
+
   }, []);
 
   return (
@@ -455,7 +458,7 @@ export default function Home() {
           </div>
           {songRecon && (
             <>
-              <h1 className="musikTitle pt-2 text-center text-2xl" >
+              <h1 className={`musikTitle pt-2 text-center text-2xl ${musikFound ? " " : "hidden"}`} >
                 {songRecon?.title}
               </h1>
             </>
@@ -464,35 +467,37 @@ export default function Home() {
 
           {songRecon && (
             <>
-              <p className="musikTitle pt-2 text-center text-2xl" >
+              <p className={`musikTitle pt-2 text-center text-2xl ${musikFound ? " " : "hidden"}`} >
                 {songRecon?.artist}
               </p>
             </>
           )}
 
 
+          <div className={`ControllerMusik `}>
+            <div className={`evolutionMusik ${musikFound ? " " : "hidden"} `}>
+              <div className="timeMusik flex mb-2">
+                <span className="startMusik" >{currentTimeM}</span>
+                <span className="endMusik ml-auto">{totalTimeM}</span>
+              </div>
 
-          <div className="evolutionMusik ">
-            <div className="timeMusik flex mb-2">
-              <span className="startMusik" >{currentTimeM}</span>
-              <span className="endMusik ml-auto">{totalTimeM}</span>
-            </div>
-
-            <input type="range" id="progressMusik" name="null"
-              min="0"
-              max="100"
-              step="1"
-              value={progress}//
-              onChange={handleChange}
-              className="block w-full h-2 bg-gray-200 rounded-lg
+              <input type="range" id="progressMusik" name="null"
+                min="0"
+                max="100"
+                step="1"
+                value={progress}//
+                onChange={handleChange}
+                className="block w-full h-2 bg-gray-200 rounded-lg
              cursor-pointer accent-blue-500                                                                                                                                        
              "ref={inputRef} />
+            </div>
+            <div className="buttonsMusik flex justify-evenly mt-5 ">
+              <button className={`backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500 hidden`} onClick={(e) => changeSong(-1, e)} disabled={searchingSong}><FontAwesomeIcon icon={faBackward} style={{ color: "#ededed" }} /></button>
+              <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay()} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} style={{ color: "#ededed" }} /></button>{/*{() => togglePlay(index)}*/}
+              <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500 hidden" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
+            </div>
           </div>
-          <div className="buttonsMusik flex justify-evenly mt-5 ">
-            <button className={`backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500 hidden`} onClick={(e) => changeSong(-1, e)} disabled={searchingSong}><FontAwesomeIcon icon={faBackward} style={{ color: "#ededed" }} /></button>
-            <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay()} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} style={{ color: "#ededed" }} /></button>{/*{() => togglePlay(index)}*/}
-            <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500 hidden" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
-          </div>
+
           <div className={`
             musikWriter h-1/3 mt-4
              hide-scroll rounded-md
@@ -696,7 +701,7 @@ export default function Home() {
 
 
 
-          {/*ici */}
+        {/*ici */}
 
 
 
@@ -712,7 +717,7 @@ export default function Home() {
         ${searchingSong ? "hidden" : " "}
         `}>
           <p className={`font-[Audiowide]mb-6 text-2xl md:text-3xl font-bold
-            hidden ` } >Bonjour</p>
+            hidden` } >Bonjour</p>
           <audio
             ref={audioRef}
             src={songFromDeezer?.preview || defaultMusique}
