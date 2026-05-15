@@ -383,6 +383,9 @@ export default function Home() {
     } catch (err) {
       console.error("Erreur :", err);
       setIsError(true);
+       setTimeout(() => {
+        setIsError(false);
+      }, 2000);
       console.log("erreur: API lyrics");
     }
 
@@ -444,6 +447,7 @@ export default function Home() {
        */
     } catch (err) {
       console.error(err);
+      alert(err);
       navigator.vibrate?.([200, 50, 200]);
       console.log("erreur: API Deezer")
       setIsError(true);
@@ -454,17 +458,16 @@ export default function Home() {
   };
 
   //Message de defaillance
+ 
   useEffect(() => {
-    setTimeout(() => {
-      setShowAlert(false);
-    }, 6000);
-  }, []);
-
-
+  alert(
+    "Certaines musiques peuvent ne pas être lues  à cause des limitations des services utilisés, mais les informations de la chanson resteront disponibles. Merci."
+  );
+}, []);
 
   return (
 
-    <div className="h-dvh md:h-screen  bg-[url('/images/background2.jpg')] bg-center bg-cover no-scrollbar overflow-y-scroll ">
+    <div className="h-dvh md:h-screen  bg-[url('/images/background2.jpg')] bg-center bg-cover no-scrollbar overflow-y-scroll " style={{ color: "#ededed" }}>
       <div className="boxMusik flex w-80 mt-13 md:mt-30 mx-auto relative md:w-100">
         {/*<audio src={songFromDeezer?.preview || defaultMusique} className="song" ref={audioRef} /> */}{/*src="null"*/}
         <div className={`musikPlayer w-280  px-3 {//ici}
@@ -513,8 +516,8 @@ export default function Home() {
              "ref={inputRef} />
           </div>
           <div className="buttonsMusik flex justify-evenly mt-5 ">
-            <button className={`backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500 hidden`} onClick={(e) => changeSong(-1, e)} disabled={searchingSong}><FontAwesomeIcon icon={faBackward} /></button>
-            <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay()} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} /></button>{/*{() => togglePlay(index)}*/}
+            <button className={`backMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500 hidden`} onClick={(e) => changeSong(-1, e)} disabled={searchingSong}><FontAwesomeIcon icon={faBackward} style={{ color: "#ededed" }} /></button>
+            <button className="PlayPauseMusik text-2xl rounded-full  w-15 cursor-pointer bg-blue-500" onClick={() => togglePlay()} disabled={searchingSong}  ><FontAwesomeIcon icon={isPlay ? faPause : faPlay} style={{ color: "#ededed" }} /></button>{/*{() => togglePlay(index)}*/}
             <button className="nextMusik text-2xl rounded-full w-15 cursor-pointer bg-blue-500 hidden" onClick={(e) => changeSong(+1, e)} disabled={searchingSong} ><FontAwesomeIcon icon={faForward} /></button>
           </div>
           <div className={`
@@ -719,15 +722,17 @@ export default function Home() {
         </div>
 
         {/*Animation de parole instruction*/}
-        <div className={`flex justify-center items-center 
-          absolute  left-15  top-3 md:top-3
-        p-5  backdrop-blur-xl flex-col md:left-24  rounded-full w-50 h-50 z-40
+        <div className={`
+        flex justify-center items-center 
+        absolute  left-15  top-3 md:top-3
+        p-5  backdrop-blur-xl flex-col md:left-24
+        rounded-full w-50 h-50 z-40 rounded-3xl
+        shadow-[inset_0_4px_10px_rgba(0,0,0,0.6)] 
         md:w-51 md:h-51
         ${musikFound ? "hidden" : " "}
         ${searchingSong ? "hidden" : " "}
-        
         `}>
-          <p className={`font-[Roboto]`}>Bonjour</p>
+          <p className={`font-[Audiowide]mb-6 text-2xl md:text-3xl font-bold`} >Bonjour</p>
           <audio
             ref={audioRef}
             src={songFromDeezer?.preview || defaultMusique}
@@ -789,13 +794,7 @@ export default function Home() {
         p-5 bg-rose-500 rounded-lg  ${isError ? "shake" : "hidden"}`}>
           <p className="">Erreur</p>
         </div>
-        {
-          showAlert && (
-            <div className="fixed top-20 md:top-50 left-1/2 -translate-x-1/2 bg-black/80 text-white px-4 py-3 rounded-xl z-50">
-              Certaines musiques peuvent ne pas être lues à cause des limitations des services utilisés, mais les informations resteront disponibles.
-            </div>
-          )
-        }
+      
       </div>
     </div>
 
