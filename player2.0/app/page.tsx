@@ -391,46 +391,45 @@ export default function Home() {
 
   }
   //api Deezer
- const getSongDeezer = async (title: string, artist: string) => {
-  try {
+  const getSongDeezer = async (title: string, artist: string) => {
+    try {
 
-    const query = `artist:"${artist}" track:"${title}"`;
+      const query = `artist:"${artist}" track:"${title}"`;
 
-    const res = await fetch(
-      `https://corsproxy.io/?https://api.deezer.com/search?q=${encodeURIComponent(query)}`
-    );
+      const res = await fetch(
+        `https://backendmusik-finder.onrender.com/deezer?q=${encodeURIComponent(query)}`
+      );
+      const data = await res.json();
 
-    const data = await res.json();
+      console.log("Donnée obtenu:", data);
 
-    console.log("Donnée obtenu:", data);
-
-    //   data[0]
-    if (!data.data || data.data.length === 0) {
-      console.log("Aucune musique trouvée");
-      alert("Aucune musique trouvée");
-          alert(JSON.stringify(data));
+      //   data[0]
+      if (!data.data || data.data.length === 0) {
+        console.log("Aucune musique trouvée");
+        alert("Aucune musique trouvée");
+        alert(JSON.stringify(data));
 
 
-      return;
+        return;
+      }
+
+
+      const song = data.data[0];
+
+      console.log({
+        cover: song.album.cover_big,
+        preview: song.preview,
+      });
+
+      setSongFromDeezer({
+        image: song.album.cover_big,
+        preview: song.preview,
+      });
+
+    } catch (err) {
+      console.error(err);
     }
-
-
-    const song = data.data[0];
-
-    console.log({
-      cover: song.album.cover_big,
-      preview: song.preview,
-    });
-
-    setSongFromDeezer({
-      image: song.album.cover_big,
-      preview: song.preview,
-    });
-
-  } catch (err) {
-    console.error(err);
-  }
-};
+  };
   //Message de defaillance
 
   useEffect(() => {
