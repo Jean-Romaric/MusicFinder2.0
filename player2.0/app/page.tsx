@@ -427,6 +427,9 @@ export default function Home() {
 
       }*/
 
+      alert(data.data[0]);
+
+
       setSongFromDeezer({
         image: song.album.cover_big,
         preview: song.preview,
