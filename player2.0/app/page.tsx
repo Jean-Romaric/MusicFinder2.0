@@ -244,6 +244,9 @@ export default function Home() {
     }
   }, [index]); // S'exécute uniquement si 'total' change
 
+
+
+
   //Recherche de musique par ecoute musicale
   const searchSong = async () => {
     const audio = audioRef.current;
@@ -285,7 +288,6 @@ export default function Home() {
           console.error("L'enregistrement est vide");
         }
 
-        stream.getTracks().forEach(track => track.stop());
       };
 
       recorder.start();
@@ -295,6 +297,8 @@ export default function Home() {
           recorder.stop();
           //setSearchingSong(false);
         }
+        stream.getTracks().forEach(track => track.stop());
+
       }, 12000);//ligne s'exécutera après 10 secondes
 
       setMediaRecorder(recorder);
@@ -305,6 +309,11 @@ export default function Home() {
       setSearchingSong(false);
     }
   };
+
+
+
+
+
 
   const sendAudio = async (audioBlob: Blob) => {
 
@@ -747,7 +756,7 @@ export default function Home() {
         `}>{/*ici*/}
           <p className={`font-[Roboto] text-center`}>Recherche...</p>
           <div className={`w-full flex flex-col items-center justify-center   ${searchingSong ? "" : "hidden"}  ${songNotFound ? "hidden" : " "}`}>{/*ici*/}
-            <SongAnimation/>
+            <SongAnimation />
           </div>
         </div>
 
