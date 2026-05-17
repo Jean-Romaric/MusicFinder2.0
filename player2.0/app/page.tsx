@@ -448,8 +448,8 @@ export default function Home() {
       <div className="boxMusik flex w-80 mt-13 md:mt-30 mx-auto relative md:w-100">
         {/*<audio src={songFromDeezer?.preview || defaultMusique} className="song" ref={audioRef} /> */}{/*src="null"*/}
         <div className={`musikPlayer w-280  px-3 {//ici}
-          rounded-lg backdrop-blur-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]
-            pt-4 `}>
+          rounded-lg  ]
+            pt-4 `}>{/*backdrop-blur-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.37)*/}
           <div className="imgSong flex items-center justify-center rounded-full w-48 h-48 mx-auto bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)] ">
             <img src={songFromDeezer?.image || defaultImage}
               alt="son"
