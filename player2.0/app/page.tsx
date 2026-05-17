@@ -284,10 +284,13 @@ export default function Home() {
 
         if (audioBlob.size > 0) {
           await sendAudio(audioBlob);
+          stream.getTracks().forEach(track => track.stop());
+
         } else {
           console.error("L'enregistrement est vide");
         }
 
+        stream.getTracks().forEach(track => track.stop());
       };
 
       recorder.start();
@@ -297,8 +300,6 @@ export default function Home() {
           recorder.stop();
           //setSearchingSong(false);
         }
-        stream.getTracks().forEach(track => track.stop());
-
       }, 12000);//ligne s'exécutera après 10 secondes
 
       setMediaRecorder(recorder);
