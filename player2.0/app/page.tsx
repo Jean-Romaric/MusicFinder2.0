@@ -61,7 +61,7 @@ export default function Home() {
     link: string;
   } | null>(null);//ici
   const [isError, setIsError] = useState<boolean>(false); //ici
-  const [searchingSong, setSearchingSong] = useState<boolean>(true);
+  const [searchingSong, setSearchingSong] = useState<boolean>(false);
   const [songNotFound, setsongNotFound] = useState<boolean>(false);//ici
   const [musikFound, setmusikFound] = useState<boolean>(false);
   //console.log(musikFound);
