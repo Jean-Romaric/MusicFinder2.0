@@ -288,7 +288,7 @@ export default function Home() {
 
         }
 
-        stream.getTracks().forEach(track => track.stop());
+        //stream.getTracks().forEach(track => track.stop());
       };
 
       recorder.start();
