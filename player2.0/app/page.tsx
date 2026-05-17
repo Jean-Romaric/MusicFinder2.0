@@ -245,76 +245,93 @@ export default function Home() {
 
   //Recherche de musique par ecoute musicale
   const searchSong = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
+    let stream: MediaStream | null = null;
+    let recorder: MediaRecorder | null = null;
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true,
           channelCount: 1,
-          sampleRate: 44100
-        }
+          sampleRate: 44100,
+        },
       });
-      audio.pause();
-      setIsPlay(false);
+
+      const audio = audioRef.current;
+      if (audio) {
+        audio.pause();
+        setIsPlay(false);
+      }
+
       setSearchingSong(true);
       setIsError(false);
       setmusikFound(false);
 
+      recorder = new MediaRecorder(stream, {
+        audioBitsPerSecond: 128000
+      });
 
-      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 }); //crée un enregistreur audio à partir du micro
-      let chunks: Blob[] = [];                    //,{audioBitsPerSecond: 128000}
+      let chunks: Blob[] = [];
 
       recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) { //if (e.data.size > 1000)
-          chunks.push(e.data);
-        }
+        if (e.data.size > 0) chunks.push(e.data);
       };
 
       recorder.onstop = async () => {
-        // utiliser le mimeType natif du recorder 
-        const audioBlob = new Blob(chunks, { type: recorder.mimeType });
+        const audioBlob = new Blob(chunks, { type: recorder!.mimeType });
+
+        stopAllTracks(stream);
 
         if (audioBlob.size > 0) {
           await sendAudio(audioBlob);
-          stream.getTracks().forEach(track => track.stop());
-
         } else {
-          console.error("L'enregistrement est vide");
-          stream.getTracks().forEach(track => track.stop());//nouvelle ligne 
-
+          console.warn("Enregistrement vide");
         }
 
-        //stream.getTracks().forEach(track => track.stop());
+        setSearchingSong(false);
+      };
+
+      recorder.onerror = (event) => {
+        console.error("MediaRecorder error:", event);
+        stopAllTracks(stream);
+        setSearchingSong(false);
       };
 
       recorder.start();
+      setMediaRecorder(recorder); // si tu en as besoin ailleurs
 
+      // Arrêt automatique après 12 secondes
       setTimeout(() => {
-        if (recorder.state !== "inactive") {
+        if (recorder && recorder.state !== "inactive") {
           recorder.stop();
-          //setSearchingSong(false);
         }
-      }, 12000);//ligne s'exécutera après 10 secondes
+      }, 12000);
 
-      setMediaRecorder(recorder);
-
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      if (err.name === "NotAllowedError") {
-        alert(
-          "Accès au microphone refusé. Veuillez autoriser le microphone pour rechercher une musique."
-        );
-
-      } else {
-        alert("Une erreur est survenue avec le microphone.");
-      }
+      alert("Erreur micro : " + err);
       setSearchingSong(false);
+      stopAllTracks(stream); // en cas d'erreur aussi
     }
   };
+
+  // Fonction  pour arrêter proprement le micro
+  const stopAllTracks = (stream: MediaStream | null) => {
+    if (!stream) return;
+
+    stream.getTracks().forEach((track) => {
+      track.stop();           // Arrête vraiment le micro
+      stream.removeTrack(track);
+    });
+
+    // Optionnel : forcer la libération
+    stream.getAudioTracks().forEach(track => track.stop());
+  };
+
+
+
 
   const sendAudio = async (audioBlob: Blob) => {
 
@@ -459,7 +476,7 @@ export default function Home() {
           <div className="imgSong flex items-center justify-center rounded-full w-48 h-48 mx-auto bg-[linear-gradient(120deg,_#11d2d9,_#0170fe,_#fff)] ">
             <img src={songFromDeezer?.image || defaultImage}
               alt="son"
-              className={` rounded-full w-45 h-45  ${isPlay ? "animate-spin [animation-duration:7000ms]" : ""}`}
+              className={` rounded-full w-45 h-45  ${isPlay ? "animate-spin [animation-duration:6000ms]" : ""}`}
               ref={imgRef}
             />      {/*Animation de rotation "animate-spin [animation-duration:7000ms]" */}
           </div>
