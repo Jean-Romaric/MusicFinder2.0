@@ -201,7 +201,6 @@ export default function Home() {
     audio.currentTime = (value / 100) * audio.duration;//transformer une position en % (0 → 100) en secondes réelles dans la musique
     setProgress(value); //mettre à jour l’état React progress avec la nouvelle valeur
   };
-
   //compteurs de temps musik
   useEffect(() => {
     const audio = audioRef.current;
@@ -244,9 +243,6 @@ export default function Home() {
     }
   }, [index]); // S'exécute uniquement si 'total' change
 
-
-
-
   //Recherche de musique par ecoute musicale
   const searchSong = async () => {
     const audio = audioRef.current;
@@ -288,6 +284,8 @@ export default function Home() {
 
         } else {
           console.error("L'enregistrement est vide");
+          stream.getTracks().forEach(track => track.stop());//nouvelle ligne 
+
         }
 
         stream.getTracks().forEach(track => track.stop());
@@ -304,17 +302,19 @@ export default function Home() {
 
       setMediaRecorder(recorder);
 
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      alert("Erreur micro : " + err); // debug pr mobile
+      if (err.name === "NotAllowedError") {
+        alert(
+          "Accès au microphone refusé. Veuillez autoriser le microphone pour rechercher une musique."
+        );
+
+      } else {
+        alert("Une erreur est survenue avec le microphone.");
+      }
       setSearchingSong(false);
     }
   };
-
-
-
-
-
 
   const sendAudio = async (audioBlob: Blob) => {
 
@@ -419,9 +419,7 @@ export default function Home() {
       if (!data.data || data.data.length === 0) {
         console.log("Aucune musique trouvée");
         alert("Aucune musique trouvée");
-        alert(JSON.stringify(data));
-
-
+        //alert(JSON.stringify(data)); debug phone
         return;
       }
 
@@ -444,13 +442,11 @@ export default function Home() {
   };
   //Message de defaillance
 
-  /*useEffect(() => {
+  useEffect(() => {
     alert(
-      "Certaines musiques peuvent ne pas être lues  à cause des limitations des services utilisés, mais les informations de la chanson resteront disponibles. Merci."
+      "Certaines musiques peuvent ne pas être lues  à cause des limitations des services utilisés, mais les informations de la chanson resteront disponibles Merci."
     );
-
-
-  }, []);*/
+  }, []);
 
   return (
 
