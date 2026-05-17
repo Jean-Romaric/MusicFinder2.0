@@ -41,7 +41,7 @@ export default function MicVisualizer() {
   }, []);
 
   return (
-    <div className="flex items-end gap-2 h-32">
+    <div className="flex items-end gap-2 h-28">
       {bars.map((height, i) => (
         <div
           key={i}

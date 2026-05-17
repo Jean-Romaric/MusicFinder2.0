@@ -61,7 +61,7 @@ export default function Home() {
     link: string;
   } | null>(null);//ici
   const [isError, setIsError] = useState<boolean>(false); //ici
-  const [searchingSong, setSearchingSong] = useState<boolean>(false);
+  const [searchingSong, setSearchingSong] = useState<boolean>(true);
   const [songNotFound, setsongNotFound] = useState<boolean>(false);//ici
   const [musikFound, setmusikFound] = useState<boolean>(false);
   //console.log(musikFound);
@@ -745,7 +745,7 @@ export default function Home() {
         p-5  backdrop-blur-xl flex-col md:left-24 ${searchingSong ? "" : "hidden"}
         w-50
         `}>{/*ici*/}
-          <p className={`font-[Roboto]`}>Recheche en cours...</p>
+          <p className={`font-[Roboto] text-center`}>Recherche...</p>
           <div className={`w-full flex flex-col items-center justify-center   ${searchingSong ? "" : "hidden"}  ${songNotFound ? "hidden" : " "}`}>{/*ici*/}
             <SongAnimation/>
           </div>
