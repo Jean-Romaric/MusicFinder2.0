@@ -47,7 +47,8 @@ export default function Home() {
 
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);//mm pas utilisé mediaRecorder.
   const [open, setOpen] = useState(false);
-  const [previewSonNotFound, setPreviewSonNotFound] = useState(false);
+  const [countNmbReq, setCountNmbReq] = useState(0);
+  const [limited, setLimited] = useState(false);
 
 
 
@@ -83,7 +84,9 @@ export default function Home() {
   }
   const [musicList, setMusicList] = useState<Music[]>([]);//Music[] tb d'objet music
   const [isPlaying, setIsPlaying] = useState(false);
-  const [showAlert, setShowAlert] = useState(true);
+  const [clickCount, setClickCount] = useState(0);
+
+
 
   function playAudio() {
     if (!audioRef.current) return;
@@ -243,94 +246,105 @@ export default function Home() {
     }
   }, [index]); // S'exécute uniquement si 'total' change
 
+
+
+
+  //bloquer le nombre de requete
+  useEffect(() => {
+    const saved = localStorage.getItem("clickCount");
+
+    if (saved) {
+      setClickCount(Number(saved));
+    }
+  }, []);
+
+
   //Recherche de musique par ecoute musicale
   const searchSong = async () => {
-    let stream: MediaStream | null = null;
-    let recorder: MediaRecorder | null = null;
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (clickCount >= 2) {
+      setLimited(true);
+      setTimeout(() => {
+        setLimited(false);
+
+      }, 2000);
+      return
+    };
+
+    const newCount = clickCount + 1;
+    setClickCount(newCount);
+    localStorage.setItem("clickCount", String(newCount));
+
 
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true,
           channelCount: 1,
-          sampleRate: 44100,
-        },
+          sampleRate: 44100
+        }
       });
-
-      const audio = audioRef.current;
-      if (audio) {
-        audio.pause();
-        setIsPlay(false);
-      }
-
+      audio.pause();
+      setIsPlay(false);
       setSearchingSong(true);
       setIsError(false);
       setmusikFound(false);
 
-      recorder = new MediaRecorder(stream, {
-        audioBitsPerSecond: 128000
-      });
 
-      let chunks: Blob[] = [];
+      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 }); //crée un enregistreur audio à partir du micro
+      let chunks: Blob[] = [];                    //,{audioBitsPerSecond: 128000}
 
       recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunks.push(e.data);
+        if (e.data.size > 0) { //if (e.data.size > 1000)
+          chunks.push(e.data);
+        }
       };
 
       recorder.onstop = async () => {
-        const audioBlob = new Blob(chunks, { type: recorder!.mimeType });
-
-        stopAllTracks(stream);
+        // utiliser le mimeType natif du recorder 
+        const audioBlob = new Blob(chunks, { type: recorder.mimeType });
 
         if (audioBlob.size > 0) {
           await sendAudio(audioBlob);
+          stream.getTracks().forEach(track => track.stop());
+
         } else {
-          console.warn("Enregistrement vide");
+          console.error("L'enregistrement est vide");
+          stream.getTracks().forEach(track => track.stop());//nouvelle ligne 
+
         }
 
-        setSearchingSong(false);
-      };
-
-      recorder.onerror = (event) => {
-        console.error("MediaRecorder error:", event);
-        stopAllTracks(stream);
-        setSearchingSong(false);
+        //stream.getTracks().forEach(track => track.stop());
       };
 
       recorder.start();
-      setMediaRecorder(recorder); // si tu en as besoin ailleurs
 
-      // Arrêt automatique après 12 secondes
       setTimeout(() => {
-        if (recorder && recorder.state !== "inactive") {
+        if (recorder.state !== "inactive") {
           recorder.stop();
+          //setSearchingSong(false);
         }
-      }, 12000);
+      }, 12000);//ligne s'exécutera après 10 secondes
 
-    } catch (err) {
+      setMediaRecorder(recorder);
+
+    } catch (err: any) {
       console.error(err);
-      alert("Erreur micro : " + err);
+      if (err.name === "NotAllowedError") {
+        alert(
+          "Accès au microphone refusé. Veuillez autoriser le microphone pour rechercher une musique."
+        );
+
+      } else {
+        alert("Une erreur est survenue avec le microphone.");
+      }
       setSearchingSong(false);
-      stopAllTracks(stream); // en cas d'erreur aussi
     }
   };
-
-  // Fonction  pour arrêter proprement le micro
-  const stopAllTracks = (stream: MediaStream | null) => {
-    if (!stream) return;
-
-    stream.getTracks().forEach((track) => {
-      track.stop();           // Arrête vraiment le micro
-      stream.removeTrack(track);
-    });
-
-    // Optionnel : forcer la libération
-    stream.getAudioTracks().forEach(track => track.stop());
-  };
-
-
 
 
   const sendAudio = async (audioBlob: Blob) => {
@@ -639,8 +653,8 @@ export default function Home() {
            cursor-pointer animate-pulse
            left-2 top-2 
            ${searchingSong ? "hidden" : ""}
-           
         `}
+          disabled={limited}
           onClick={searchSong}>
           {/*ref = {micPhoneRef } */}
           {/*a ajouter disabled={true} q button  quand rcherche en cours*/}
@@ -783,6 +797,22 @@ export default function Home() {
 
           <p className={` font-[Roboto] `}>{/*false premiier clic*/}
             .Musique pas reconnue
+          </p>
+          <div className={`nusicNotFound flex justify-center mt-4 font-[Roboto] `}>{/*not found [hidden]*/}
+            <FontAwesomeIcon icon={faCircleExclamation} size="5x" />
+          </div>
+        </div>
+
+        {/*Limite de requete */}
+
+        <div className={`messageSearchingMusik flex justify-start 
+        h-50 rounded-lg text-lg  absolute cursor-pointer left-10 
+        p-5  backdrop-blur-xl flex-col 
+        md:left-22 top-3 md:top-4 z-55
+         ${limited ? "" : "hidden"}`}>
+
+          <p className={` font-[Roboto] `}>{/*false premiier clic*/}
+            La requête a atteint sa limite.
           </p>
           <div className={`nusicNotFound flex justify-center mt-4 font-[Roboto] `}>{/*not found [hidden]*/}
             <FontAwesomeIcon icon={faCircleExclamation} size="5x" />
