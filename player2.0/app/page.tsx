@@ -246,9 +246,6 @@ export default function Home() {
     }
   }, [index]); // S'exécute uniquement si 'total' change
 
-
-
-
   //bloquer le nombre de requete
   useEffect(() => {
     const saved = localStorage.getItem("clickCount");
@@ -258,13 +255,12 @@ export default function Home() {
     }
   }, []);
 
-
   //Recherche de musique par ecoute musicale
   const searchSong = async () => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    if (clickCount >= 2) {
+    if (clickCount >= 4) {
       setLimited(true);
       setTimeout(() => {
         setLimited(false);
@@ -345,7 +341,6 @@ export default function Home() {
       setSearchingSong(false);
     }
   };
-
 
   const sendAudio = async (audioBlob: Blob) => {
 
@@ -709,7 +704,7 @@ export default function Home() {
           </div>
           <div id="" className="hide-scroll h-122 " >
             <pre className="p-3 whitespace-pre-wrap">
-              {lyrics || "Veillez attendre pour le Lyrics svp  !"}
+              {lyrics || "Un instant pour Lyrics svp ! ou Lyrics pas disponibles"}
             </pre>
           </div>
           <div className="controler backdrop-blur-3xl rounded-md  outline-2 outline-offset-2 outline-blue-500 h-30 pt-4 px-2 mb-5 ">
