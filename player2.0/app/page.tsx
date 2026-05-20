@@ -261,18 +261,8 @@ export default function Home() {
     const audio = audioRef.current;
     if (!audio) return;
 
-   /* if (clickCount >= 4) {
-      setLimited(true);
-      setTimeout(() => setLimited(false), 2000);
-      return;
-    }
-
-    const newCount = clickCount + 1;
-    setClickCount(newCount);
-    localStorage.setItem("clickCount", String(newCount));*/
-
-    // Déclaration du stream à l'extérieur pour y avoir accès dans le bloc catch
     let stream: MediaStream | null = null;
+    let recorder: MediaRecorder | null = null;
 
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -281,7 +271,7 @@ export default function Home() {
           noiseSuppression: true,
           autoGainControl: true,
           channelCount: 1,
-          sampleRate: 44100
+          sampleRate: 44100,
         }
       });
 
@@ -291,7 +281,11 @@ export default function Home() {
       setIsError(false);
       setmusikFound(false);
 
-      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 });
+      recorder = new MediaRecorder(stream, {
+        audioBitsPerSecond: 128000,
+        mimeType: 'audio/webm'   // ← Plus fiable
+      });
+
       let chunks: Blob[] = [];
 
       recorder.ondataavailable = (e) => {
@@ -299,45 +293,67 @@ export default function Home() {
       };
 
       recorder.onstop = async () => {
-        const audioBlob = new Blob(chunks, { type: recorder.mimeType });
+        const audioBlob = new Blob(chunks, {
+          type: recorder?.mimeType || 'audio/webm'
+        });
 
         try {
-          if (audioBlob.size > 0) {
+          if (audioBlob.size > 500) {  // évite les blobs quasi vides
             await sendAudio(audioBlob);
           } else {
-            console.error("L'enregistrement est vide");
+            console.warn("Enregistrement trop petit");
           }
+        } catch (sendError) {
+          console.error("Erreur lors de l'envoi :", sendError);
         } finally {
-          // GARANTIE : On coupe le micro une fois que l'envoi est fini ou a échoué
-          stream?.getTracks().forEach(track => track.stop());
+          cleanup(); // Toujours nettoyer
         }
       };
 
+      // Démarrage
       recorder.start();
+      setMediaRecorder(recorder);   // si tu en as besoin ailleurs
 
-      // Arrêt automatique après 12 secondes
-      setTimeout(() => {
-        if (recorder.state === "recording") {
+      // Arrêt auto après 12 secondes
+      const timeoutId = setTimeout(() => {
+        if (recorder?.state === "recording") {
           recorder.stop();
         }
       }, 12000);
 
-      setMediaRecorder(recorder);
+      // Optionnel : sauvegarder le timeout pour pouvoir l'annuler
+      // setAutoStopTimeout(timeoutId);
 
     } catch (err: any) {
       console.error(err);
-      // GARANTIE : Si l'ouverture du micro échoue, on s'assure de tout nettoyer
-      stream?.getTracks().forEach(track => track.stop());
+      cleanup();
 
       if (err.name === "NotAllowedError") {
-        alert("Accès au microphone refusé.");
+        alert("Accès au microphone refusé par l'utilisateur.");
       } else {
-        alert("Une erreur est survenue avec le microphone.");
+        alert("Impossible d'accéder au microphone.");
       }
       setSearchingSong(false);
     }
-  };
 
+    // Fonction de nettoyage locale
+    function cleanup() {
+      if (recorder && recorder.state === "recording") {
+        recorder.stop();
+      }
+
+      // FERMETURE PROPRE DU MICRO
+      if (stream) {
+        stream.getTracks().forEach(track => {
+          track.stop();
+        });
+        stream = null;
+      }
+
+      setMediaRecorder(null);
+      setSearchingSong(false);
+    }
+  };
 
 
   const sendAudio = async (audioBlob: Blob) => {
