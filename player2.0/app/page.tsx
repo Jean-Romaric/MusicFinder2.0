@@ -89,10 +89,10 @@ export default function Home() {
 
 
 
-  /*function playAudio() {
+  function playAudio() {
     if (!audioRef.current) return;
     audioRef.current.play();
-  }*/
+  }
 
 
   //joueur de song //togglePlay(music: number){}
@@ -257,103 +257,93 @@ export default function Home() {
   }, []);
 
   //Recherche de musique par ecoute musicale
- const searchSong = async () => {
+  const searchSong = async () => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    let stream: MediaStream | null = null;
-    let recorder: MediaRecorder | null = null;
+    if (clickCount >= 4) {
+      setLimited(true);
+      setTimeout(() => {
+        setLimited(false);
+
+      }, 2000);
+      return
+    };
+
+    const newCount = clickCount + 1;
+    setClickCount(newCount);
+    localStorage.setItem("clickCount", String(newCount));
+
 
     try {
-        stream = await navigator.mediaDevices.getUserMedia({
-            audio: {
-                echoCancellation: true,
-                noiseSuppression: true,
-                autoGainControl: true,
-                channelCount: 1,
-                sampleRate: 44100,
-            }
-        });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+          sampleRate: 44100
+        }
+      });
+      audio.pause();
+      setIsPlay(false);
+      setSearchingSong(true);
+      setIsError(false);
+      setmusikFound(false);
 
-        audio.pause();
-        setIsPlay(false);
-        setSearchingSong(true);
-        setIsError(false);
-        setmusikFound(false);
 
-        recorder = new MediaRecorder(stream, { 
-            audioBitsPerSecond: 128000,
-            mimeType: 'audio/webm'   // ← Plus fiable
-        });
+      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 }); //crée un enregistreur audio à partir du micro
+      let chunks: Blob[] = [];                    //,{audioBitsPerSecond: 128000}
 
-        let chunks: Blob[] = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) { //if (e.data.size > 1000)
+          chunks.push(e.data);
+        }
+      };
 
-        recorder.ondataavailable = (e) => {
-            if (e.data.size > 0) chunks.push(e.data);
-        };
+      recorder.onstop = async () => {
+        // utiliser le mimeType natif du recorder 
+        const audioBlob = new Blob(chunks, { type: recorder.mimeType });
 
-        recorder.onstop = async () => {
-            const audioBlob = new Blob(chunks, { 
-                type: recorder?.mimeType || 'audio/webm' 
-            });
+        if (audioBlob.size > 0) {
+          await sendAudio(audioBlob);
+          stream.getTracks().forEach(track => track.stop());
 
-            try {
-                if (audioBlob.size > 500) {  // évite les blobs quasi vides
-                    await sendAudio(audioBlob);
-                } else {
-                    console.warn("Enregistrement trop petit");
-                }
-            } catch (sendError) {
-                console.error("Erreur lors de l'envoi :", sendError);
-            } finally {
-                cleanup(); // Toujours nettoyer
-            }
-        };
+        } else {
+          console.error("L'enregistrement est vide");
+          stream.getTracks().forEach(track => track.stop());//nouvelle ligne 
 
-        // Démarrage
-        recorder.start();
-        setMediaRecorder(recorder);   // si tu en as besoin ailleurs
+        }
 
-        // Arrêt auto après 12 secondes
-        setTimeout(() => {
-            if (recorder?.state === "recording") {
-                recorder.stop();
-            }
-        }, 12000);
+        //stream.getTracks().forEach(track => track.stop());
+      };
 
-        // Optionnel : sauvegarder le timeout pour pouvoir l'annuler
-        // setAutoStopTimeout(timeoutId);
+      recorder.start();
+
+      setTimeout(() => {
+        if (recorder.state !== "inactive") {
+          recorder.stop();
+          //setSearchingSong(false);
+        }
+      }, 12000);//ligne s'exécutera après 10 secondes
+
+      setMediaRecorder(recorder);
 
     } catch (err: any) {
-        console.error(err);
-        cleanup();
+      console.error(err);
+      if (err.name === "NotAllowedError") {
 
-        if (err.name === "NotAllowedError") {
-            alert("Accès au microphone refusé par l'utilisateur.");
-        } else {
-            alert("Impossible d'accéder au microphone.");
-        }
-        setSearchingSong(false);
+        //setmicBrowserActiv(false);
+        alert(
+          "Accès au microphone refusé. Veuillez autoriser le microphone pour rechercher une musique."
+        );
+
+      } else {
+        alert("Une erreur est survenue avec le microphone.");
+      }
+      setSearchingSong(false);
     }
-
-    // Fonction de nettoyage locale
-    function cleanup() {
-        if (recorder && recorder.state === "recording") {
-            recorder.stop();
-        }
-        
-        // FERMETURE PROPRE DU MICRO
-        if (stream) {
-            stream.getTracks().forEach(track => {
-                track.stop();
-            });
-            stream = null;
-        }
-
-        setMediaRecorder(null);
-        setSearchingSong(false);
-    }
-};
+  };
 
   const sendAudio = async (audioBlob: Blob) => {
 
@@ -483,7 +473,7 @@ export default function Home() {
 
   useEffect(() => {
     alert(
-      "Bonjour Roma... Avant de commencer la recherche, veuillez vous rapprocher de la source sonore et vous éloigner des bruits perturbateurs afin d’obtenir un meilleur résultat. Merci pour votre compréhension."
+      "Avant de commencer la recherche, veuillez vous rapprocher de la source sonore et vous éloigner des bruits perturbateurs afin d’obtenir un meilleur résultat. Merci pour votre compréhension."
     );
     alert("Le nombre de recherches est actuellement limité à 4 afin de permettre à un maximum de personnes de tester l’application. Merci pour votre compréhension. ")
   }, []);
@@ -834,7 +824,7 @@ export default function Home() {
           <p className="">Erreur</p>
         </div>
 
-        {/*Erreur de microphone */}
+          {/*Erreur de microphone */}
         <div className={`messageSearchingMusik flex justify-start 
         h-50 rounded-lg text-lg  absolute cursor-pointer left-10 
         p-5  backdrop-blur-xl flex-col 
@@ -849,7 +839,7 @@ export default function Home() {
           </div>
         </div>
 
-
+        
 
       </div>
     </div>
