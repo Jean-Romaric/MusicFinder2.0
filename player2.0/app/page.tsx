@@ -261,56 +261,90 @@ export default function Home() {
     const audio = audioRef.current;
     if (!audio) return;
 
-    audio.pause();
-    setIsPlay(false);
-    setSearchingSong(true);
+    if (clickCount >= 4) {
+      setLimited(true);
+      setTimeout(() => {
+        setLimited(false);
+
+      }, 2000);
+      return
+    };
+
+    const newCount = clickCount + 1;
+    setClickCount(newCount);
+    localStorage.setItem("clickCount", String(newCount));
+
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+          sampleRate: 44100
+        }
+      });
+      audio.pause();
+      setIsPlay(false);
+      setSearchingSong(true);
+      setIsError(false);
+      setmusikFound(false);
 
-      const recorder = new MediaRecorder(stream);
 
-      let chunks: Blob[] = [];
+      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 }); //crée un enregistreur audio à partir du micro
+      let chunks: Blob[] = [];                    //,{audioBitsPerSecond: 128000}
 
-      //  récupérer les données audio
-      recorder.ondataavailable = (e: BlobEvent) => {
-        chunks.push(e.data);
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) { //if (e.data.size > 1000)
+          chunks.push(e.data);
+        }
+      };
+
+      recorder.onstop = async () => {
+        // utiliser le mimeType natif du recorder 
+        const audioBlob = new Blob(chunks, { type: recorder.mimeType });
+
+        if (audioBlob.size > 0) {
+          await sendAudio(audioBlob);
+          stream.getTracks().forEach(track => track.stop());
+
+        } else {
+          console.error("L'enregistrement est vide");
+          stream.getTracks().forEach(track => track.stop());//nouvelle ligne 
+
+        }
+
+        //stream.getTracks().forEach(track => track.stop());
       };
 
       recorder.start();
-      console.log(" Enregistrement démarré");
 
       setTimeout(() => {
-        setSearchingSong(false);
-        recorder.stop();
-        stream.getTracks().forEach(track => track.stop());
-      }, 7000);
-
-
-      // quand l'enregistrement est terminé
-      recorder.onstop = async () => {
-        console.log("Enregistrement terminé");
-
-        const audioBlob = new Blob(chunks, { type: "audio/wav" });
-
-        //console.log("Audio prêt :", audioBlob);
-        //envoyer à ton API
-        await sendAudio(audioBlob);
-
-        //
-      };
-
+        if (recorder.state !== "inactive") {
+          recorder.stop();
+          //setSearchingSong(false);
+        }
+      }, 12000);//ligne s'exécutera après 10 secondes
 
       setMediaRecorder(recorder);
 
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
+      if (err.name === "NotAllowedError") {
+
+        //setmicBrowserActiv(false);
+        alert(
+          "Accès au microphone refusé. Veuillez autoriser le microphone pour rechercher une musique."
+        );
+
+      } else {
+        alert("Une erreur est survenue avec le microphone.");
+      }
       setSearchingSong(false);
     }
-
-    console.log("Element cliqué");
   };
-  
+
   const sendAudio = async (audioBlob: Blob) => {
 
     const formData = new FormData();
@@ -790,7 +824,7 @@ export default function Home() {
           <p className="">Erreur</p>
         </div>
 
-        {/*Erreur de microphone */}
+          {/*Erreur de microphone */}
         <div className={`messageSearchingMusik flex justify-start 
         h-50 rounded-lg text-lg  absolute cursor-pointer left-10 
         p-5  backdrop-blur-xl flex-col 
@@ -805,7 +839,7 @@ export default function Home() {
           </div>
         </div>
 
-
+        
 
       </div>
     </div>
