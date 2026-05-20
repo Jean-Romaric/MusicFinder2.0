@@ -85,6 +85,7 @@ export default function Home() {
   const [musicList, setMusicList] = useState<Music[]>([]);//Music[] tb d'objet music
   const [isPlaying, setIsPlaying] = useState(false);
   const [clickCount, setClickCount] = useState(0);
+  const [micBrowserActiv, setmicBrowserActiv] = useState(true);
 
 
 
@@ -260,88 +261,56 @@ export default function Home() {
     const audio = audioRef.current;
     if (!audio) return;
 
-    if (clickCount >= 4) {
-      setLimited(true);
-      setTimeout(() => {
-        setLimited(false);
-
-      }, 2000);
-      return
-    };
-
-    const newCount = clickCount + 1;
-    setClickCount(newCount);
-    localStorage.setItem("clickCount", String(newCount));
-
+    audio.pause();
+    setIsPlay(false);
+    setSearchingSong(true);
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-          channelCount: 1,
-          sampleRate: 44100
-        }
-      });
-      audio.pause();
-      setIsPlay(false);
-      setSearchingSong(true);
-      setIsError(false);
-      setmusikFound(false);
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
+      const recorder = new MediaRecorder(stream);
 
-      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 }); //crée un enregistreur audio à partir du micro
-      let chunks: Blob[] = [];                    //,{audioBitsPerSecond: 128000}
+      let chunks: Blob[] = [];
 
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) { //if (e.data.size > 1000)
-          chunks.push(e.data);
-        }
-      };
-
-      recorder.onstop = async () => {
-        // utiliser le mimeType natif du recorder 
-        const audioBlob = new Blob(chunks, { type: recorder.mimeType });
-
-        if (audioBlob.size > 0) {
-          await sendAudio(audioBlob);
-          stream.getTracks().forEach(track => track.stop());
-
-        } else {
-          console.error("L'enregistrement est vide");
-          stream.getTracks().forEach(track => track.stop());//nouvelle ligne 
-
-        }
-
-        //stream.getTracks().forEach(track => track.stop());
+      //  récupérer les données audio
+      recorder.ondataavailable = (e: BlobEvent) => {
+        chunks.push(e.data);
       };
 
       recorder.start();
+      console.log(" Enregistrement démarré");
 
       setTimeout(() => {
-        if (recorder.state !== "inactive") {
-          recorder.stop();
-          //setSearchingSong(false);
-        }
-      }, 12000);//ligne s'exécutera après 10 secondes
+        setSearchingSong(false);
+        recorder.stop();
+        stream.getTracks().forEach(track => track.stop());
+      }, 7000);
+
+
+      // quand l'enregistrement est terminé
+      recorder.onstop = async () => {
+        console.log("Enregistrement terminé");
+
+        const audioBlob = new Blob(chunks, { type: "audio/wav" });
+
+        //console.log("Audio prêt :", audioBlob);
+        //envoyer à ton API
+        await sendAudio(audioBlob);
+
+        //
+      };
+
 
       setMediaRecorder(recorder);
 
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      if (err.name === "NotAllowedError") {
-        alert(
-          "Accès au microphone refusé. Veuillez autoriser le microphone pour rechercher une musique."
-        );
-
-      } else {
-        alert("Une erreur est survenue avec le microphone.");
-      }
       setSearchingSong(false);
     }
-  };
 
+    console.log("Element cliqué");
+  };
+  
   const sendAudio = async (audioBlob: Blob) => {
 
     const formData = new FormData();
@@ -470,8 +439,9 @@ export default function Home() {
 
   useEffect(() => {
     alert(
-      "Certaines musiques peuvent ne pas être lues  à cause des limitations des services utilisés, mais les informations de la chanson resteront disponibles Merci."
+      "Avant de commencer la recherche, veuillez vous rapprocher de la source sonore et vous éloigner des bruits perturbateurs afin d’obtenir un meilleur résultat. Merci pour votre compréhension."
     );
+    alert("Le nombre de recherches est actuellement limité à 4 afin de permettre à un maximum de personnes de tester l’application. Merci pour votre compréhension. ")
   }, []);
 
   return (
@@ -789,7 +759,6 @@ export default function Home() {
         p-5  backdrop-blur-xl flex-col 
         md:left-24 top-3 md:top-4 z-55
          ${songNotFound ? "" : "hidden"}`}>
-
           <p className={` font-[Roboto] `}>{/*false premiier clic*/}
             .Musique pas reconnue
           </p>
@@ -798,14 +767,13 @@ export default function Home() {
           </div>
         </div>
 
-        {/*Limite de requete */}
 
+        {/*Limite de requete */}
         <div className={`messageSearchingMusik flex justify-start 
         h-50 rounded-lg text-lg  absolute cursor-pointer left-10 
         p-5  backdrop-blur-xl flex-col 
         md:left-22 top-3 md:top-4 z-55
          ${limited ? "" : "hidden"}`}>
-
           <p className={` font-[Roboto] `}>{/*false premiier clic*/}
             La requête a atteint sa limite.
           </p>
@@ -814,12 +782,30 @@ export default function Home() {
           </div>
         </div>
 
+
         {/*erreurs connexion.... */}
         <div className={`messageError flex justify-center items-center 
         h-6 text-lg  absolute cursor-pointer left-30  md:left-40  
         p-5 bg-rose-500 rounded-lg  ${isError ? "shake" : "hidden"} z-70`}>
           <p className="">Erreur</p>
         </div>
+
+        {/*Erreur de microphone */}
+        <div className={`messageSearchingMusik flex justify-start 
+        h-50 rounded-lg text-lg  absolute cursor-pointer left-10 
+        p-5  backdrop-blur-xl flex-col 
+        md:left-22 top-3 md:top-4 z-55 w-64
+        ${micBrowserActiv ? "hidden" : "hidden"}
+         `}>
+          <p className={` font-[Roboto] text-center`}>{/*c*/}
+            Activez le microphone  du navigateur svp !
+          </p>
+          <div className={`nusicNotFound flex justify-center mt-4 font-[Roboto] `}>{/*not found [hidden]*/}
+            <FontAwesomeIcon icon={faCircleExclamation} size="5x" />
+          </div>
+        </div>
+
+
 
       </div>
     </div>
