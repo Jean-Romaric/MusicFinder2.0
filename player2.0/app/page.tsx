@@ -89,10 +89,10 @@ export default function Home() {
 
 
 
-  function playAudio() {
+  /*function playAudio() {
     if (!audioRef.current) return;
     audioRef.current.play();
-  }
+  }*/
 
 
   //joueur de song //togglePlay(music: number){}
@@ -261,7 +261,7 @@ export default function Home() {
     const audio = audioRef.current;
     if (!audio) return;
 
-    if (clickCount >= 4) {
+   /* if (clickCount >= 4) {
       setLimited(true);
       setTimeout(() => setLimited(false), 2000);
       return;
@@ -269,7 +269,7 @@ export default function Home() {
 
     const newCount = clickCount + 1;
     setClickCount(newCount);
-    localStorage.setItem("clickCount", String(newCount));
+    localStorage.setItem("clickCount", String(newCount));*/
 
     // Déclaration du stream à l'extérieur pour y avoir accès dans le bloc catch
     let stream: MediaStream | null = null;
