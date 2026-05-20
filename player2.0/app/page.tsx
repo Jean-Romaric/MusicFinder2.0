@@ -47,9 +47,7 @@ export default function Home() {
 
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);//mm pas utilisé mediaRecorder.
   const [open, setOpen] = useState(false);
-  const [countNmbReq, setCountNmbReq] = useState(0);
   const [limited, setLimited] = useState(false);
-
 
 
   // En relation avec Les API
@@ -86,6 +84,8 @@ export default function Home() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [clickCount, setClickCount] = useState(0);
   const [micBrowserActiv, setmicBrowserActiv] = useState(true);
+  const [apiTokenExpried, setapiTokenExpried] = useState(false);
+
 
 
 
@@ -360,8 +360,13 @@ export default function Home() {
       });
 
       const data = await res.json();
-      //console.log("Réponse :", data);
-      console.log("data.result :", data.result);
+      //console.log("Réponse :", data.error.error_code === 900  );
+      console.log("data.result 2 :", data.result);
+
+
+      if( data.error){
+        setapiTokenExpried(true);
+      }
 
       if (data.result) {
         console.log("Titre :", data.result.title);
@@ -470,7 +475,6 @@ export default function Home() {
     }
   };
   //Message de defaillance
-
   useEffect(() => {
     alert(
       "Avant de commencer la recherche, veuillez vous rapprocher de la source sonore et vous éloigner des bruits perturbateurs afin d’obtenir un meilleur résultat. Merci pour votre compréhension."
@@ -793,9 +797,10 @@ export default function Home() {
         p-5  backdrop-blur-xl flex-col 
         md:left-24 top-3 md:top-4 z-55
          ${songNotFound ? "" : "hidden"}`}>
-          <p className={` font-[Roboto] `}>{/*false premiier clic*/}
+          <p className={` font-[Roboto] ${apiTokenExpried ? "hidden" : ""}`}>{/*false premiier clic*/}
             .Musique pas reconnue
           </p>
+          <p className={`text-center ${apiTokenExpried ? "" : "hidden"}`}>Service de reconnaissance indisponible.</p>
           <div className={`nusicNotFound flex justify-center mt-4 font-[Roboto] `}>{/*not found [hidden]*/}
             <FontAwesomeIcon icon={faCircleExclamation} size="5x" />
           </div>
