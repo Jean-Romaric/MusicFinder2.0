@@ -351,7 +351,7 @@ export default function Home() {
     formData.append("file", audioBlob);
 
     // token
-    formData.append("api_token", "343cd13d1b77bd3b94784475204e407e");
+    formData.append("api_token", "349db679d17ccd18282eeda1f89f96e6");
 
     try {
       const res = await fetch("https://api.audd.io/", {
