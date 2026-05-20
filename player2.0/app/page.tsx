@@ -263,20 +263,19 @@ export default function Home() {
 
     if (clickCount >= 4) {
       setLimited(true);
-      setTimeout(() => {
-        setLimited(false);
-
-      }, 2000);
-      return
-    };
+      setTimeout(() => setLimited(false), 2000);
+      return;
+    }
 
     const newCount = clickCount + 1;
     setClickCount(newCount);
     localStorage.setItem("clickCount", String(newCount));
 
+    // Déclaration du stream à l'extérieur pour y avoir accès dans le bloc catch
+    let stream: MediaStream | null = null;
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
@@ -285,65 +284,61 @@ export default function Home() {
           sampleRate: 44100
         }
       });
+
       audio.pause();
       setIsPlay(false);
       setSearchingSong(true);
       setIsError(false);
       setmusikFound(false);
 
-
-      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 }); //crée un enregistreur audio à partir du micro
-      let chunks: Blob[] = [];                    //,{audioBitsPerSecond: 128000}
+      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 });
+      let chunks: Blob[] = [];
 
       recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) { //if (e.data.size > 1000)
-          chunks.push(e.data);
-        }
+        if (e.data.size > 0) chunks.push(e.data);
       };
 
       recorder.onstop = async () => {
-        // utiliser le mimeType natif du recorder 
         const audioBlob = new Blob(chunks, { type: recorder.mimeType });
 
-        if (audioBlob.size > 0) {
-          await sendAudio(audioBlob);
-          stream.getTracks().forEach(track => track.stop());
-
-        } else {
-          console.error("L'enregistrement est vide");
-          stream.getTracks().forEach(track => track.stop());//nouvelle ligne 
-
+        try {
+          if (audioBlob.size > 0) {
+            await sendAudio(audioBlob);
+          } else {
+            console.error("L'enregistrement est vide");
+          }
+        } finally {
+          // GARANTIE : On coupe le micro une fois que l'envoi est fini ou a échoué
+          stream?.getTracks().forEach(track => track.stop());
         }
-
-        //stream.getTracks().forEach(track => track.stop());
       };
 
       recorder.start();
 
+      // Arrêt automatique après 12 secondes
       setTimeout(() => {
-        if (recorder.state !== "inactive") {
+        if (recorder.state === "recording") {
           recorder.stop();
-          //setSearchingSong(false);
         }
-      }, 12000);//ligne s'exécutera après 10 secondes
+      }, 12000);
 
       setMediaRecorder(recorder);
 
     } catch (err: any) {
       console.error(err);
+      // GARANTIE : Si l'ouverture du micro échoue, on s'assure de tout nettoyer
+      stream?.getTracks().forEach(track => track.stop());
+
       if (err.name === "NotAllowedError") {
-
-        //setmicBrowserActiv(false);
-        alert(
-          "Accès au microphone refusé. Veuillez autoriser le microphone pour rechercher une musique."
-        );
-
+        alert("Accès au microphone refusé.");
       } else {
         alert("Une erreur est survenue avec le microphone.");
       }
       setSearchingSong(false);
     }
   };
+
+
 
   const sendAudio = async (audioBlob: Blob) => {
 
@@ -473,7 +468,7 @@ export default function Home() {
 
   useEffect(() => {
     alert(
-      "Avant de commencer la recherche, veuillez vous rapprocher de la source sonore et vous éloigner des bruits perturbateurs afin d’obtenir un meilleur résultat. Merci pour votre compréhension."
+      "Bonjour Roma... Avant de commencer la recherche, veuillez vous rapprocher de la source sonore et vous éloigner des bruits perturbateurs afin d’obtenir un meilleur résultat. Merci pour votre compréhension."
     );
     alert("Le nombre de recherches est actuellement limité à 4 afin de permettre à un maximum de personnes de tester l’application. Merci pour votre compréhension. ")
   }, []);
@@ -824,7 +819,7 @@ export default function Home() {
           <p className="">Erreur</p>
         </div>
 
-          {/*Erreur de microphone */}
+        {/*Erreur de microphone */}
         <div className={`messageSearchingMusik flex justify-start 
         h-50 rounded-lg text-lg  absolute cursor-pointer left-10 
         p-5  backdrop-blur-xl flex-col 
@@ -839,7 +834,7 @@ export default function Home() {
           </div>
         </div>
 
-        
+
 
       </div>
     </div>
