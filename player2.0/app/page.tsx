@@ -257,7 +257,7 @@ export default function Home() {
   }, []);
 
   //Recherche de musique par ecoute musicale
-  const searchSong = async () => {
+ const searchSong = async () => {
     const audio = audioRef.current;
     if (!audio) return;
 
@@ -265,96 +265,95 @@ export default function Home() {
     let recorder: MediaRecorder | null = null;
 
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-          channelCount: 1,
-          sampleRate: 44100,
-        }
-      });
-
-      audio.pause();
-      setIsPlay(false);
-      setSearchingSong(true);
-      setIsError(false);
-      setmusikFound(false);
-
-      recorder = new MediaRecorder(stream, {
-        audioBitsPerSecond: 128000,
-        mimeType: 'audio/webm'   // ← Plus fiable
-      });
-
-      let chunks: Blob[] = [];
-
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunks.push(e.data);
-      };
-
-      recorder.onstop = async () => {
-        const audioBlob = new Blob(chunks, {
-          type: recorder?.mimeType || 'audio/webm'
+        stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+                channelCount: 1,
+                sampleRate: 44100,
+            }
         });
 
-        try {
-          if (audioBlob.size > 500) {  // évite les blobs quasi vides
-            await sendAudio(audioBlob);
-          } else {
-            console.warn("Enregistrement trop petit");
-          }
-        } catch (sendError) {
-          console.error("Erreur lors de l'envoi :", sendError);
-        } finally {
-          cleanup(); // Toujours nettoyer
-        }
-      };
+        audio.pause();
+        setIsPlay(false);
+        setSearchingSong(true);
+        setIsError(false);
+        setmusikFound(false);
 
-      // Démarrage
-      recorder.start();
-      setMediaRecorder(recorder);   // si tu en as besoin ailleurs
+        recorder = new MediaRecorder(stream, { 
+            audioBitsPerSecond: 128000,
+            mimeType: 'audio/webm'   // ← Plus fiable
+        });
 
-      // Arrêt auto après 12 secondes
-      const timeoutId = setTimeout(() => {
-        if (recorder?.state === "recording") {
-          recorder.stop();
-        }
-      }, 12000);
+        let chunks: Blob[] = [];
 
-      // Optionnel : sauvegarder le timeout pour pouvoir l'annuler
-      // setAutoStopTimeout(timeoutId);
+        recorder.ondataavailable = (e) => {
+            if (e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = async () => {
+            const audioBlob = new Blob(chunks, { 
+                type: recorder?.mimeType || 'audio/webm' 
+            });
+
+            try {
+                if (audioBlob.size > 500) {  // évite les blobs quasi vides
+                    await sendAudio(audioBlob);
+                } else {
+                    console.warn("Enregistrement trop petit");
+                }
+            } catch (sendError) {
+                console.error("Erreur lors de l'envoi :", sendError);
+            } finally {
+                cleanup(); // Toujours nettoyer
+            }
+        };
+
+        // Démarrage
+        recorder.start();
+        setMediaRecorder(recorder);   // si tu en as besoin ailleurs
+
+        // Arrêt auto après 12 secondes
+        setTimeout(() => {
+            if (recorder?.state === "recording") {
+                recorder.stop();
+            }
+        }, 12000);
+
+        // Optionnel : sauvegarder le timeout pour pouvoir l'annuler
+        // setAutoStopTimeout(timeoutId);
 
     } catch (err: any) {
-      console.error(err);
-      cleanup();
+        console.error(err);
+        cleanup();
 
-      if (err.name === "NotAllowedError") {
-        alert("Accès au microphone refusé par l'utilisateur.");
-      } else {
-        alert("Impossible d'accéder au microphone.");
-      }
-      setSearchingSong(false);
+        if (err.name === "NotAllowedError") {
+            alert("Accès au microphone refusé par l'utilisateur.");
+        } else {
+            alert("Impossible d'accéder au microphone.");
+        }
+        setSearchingSong(false);
     }
 
     // Fonction de nettoyage locale
     function cleanup() {
-      if (recorder && recorder.state === "recording") {
-        recorder.stop();
-      }
+        if (recorder && recorder.state === "recording") {
+            recorder.stop();
+        }
+        
+        // FERMETURE PROPRE DU MICRO
+        if (stream) {
+            stream.getTracks().forEach(track => {
+                track.stop();
+            });
+            stream = null;
+        }
 
-      // FERMETURE PROPRE DU MICRO
-      if (stream) {
-        stream.getTracks().forEach(track => {
-          track.stop();
-        });
-        stream = null;
-      }
-
-      setMediaRecorder(null);
-      setSearchingSong(false);
+        setMediaRecorder(null);
+        setSearchingSong(false);
     }
-  };
-
+};
 
   const sendAudio = async (audioBlob: Blob) => {
 
