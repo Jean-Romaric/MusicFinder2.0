@@ -290,6 +290,8 @@ export default function Home() {
       setSearchingSong(true);
       setIsError(false);
       setmusikFound(false);
+      navigator.vibrate?.(300);
+
 
 
       const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 }); //crée un enregistreur audio à partir du micro
