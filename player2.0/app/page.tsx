@@ -261,30 +261,32 @@ export default function Home() {
     const audio = audioRef.current;
     if (!audio) return;
 
+    // Protection anti-spam
     if (clickCount >= 4) {
       setLimited(true);
-      setTimeout(() => {
-        setLimited(false);
-
-      }, 2000);
-      return
-    };
+      setTimeout(() => setLimited(false), 2000);
+      return;
+    }
 
     const newCount = clickCount + 1;
     setClickCount(newCount);
     localStorage.setItem("clickCount", String(newCount));
 
+    let stream: MediaStream | null = null;
+    let recorder: MediaRecorder | null = null;
+    let timeoutId: NodeJS.Timeout | null = null;
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true,
           channelCount: 1,
-          sampleRate: 44100
+          sampleRate: 44100,
         }
       });
+
       audio.pause();
       setIsPlay(false);
       setSearchingSong(true);
@@ -292,57 +294,77 @@ export default function Home() {
       setmusikFound(false);
       navigator.vibrate?.(300);
 
+      recorder = new MediaRecorder(stream, {
+        audioBitsPerSecond: 128000,
+        mimeType: 'audio/webm'   // Important pour la compatibilité
+      });
 
-
-      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 }); //crée un enregistreur audio à partir du micro
-      let chunks: Blob[] = [];                    //,{audioBitsPerSecond: 128000}
+      let chunks: Blob[] = [];
 
       recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) { //if (e.data.size > 1000)
-          chunks.push(e.data);
-        }
+        if (e.data.size > 0) chunks.push(e.data);
       };
 
       recorder.onstop = async () => {
-        // utiliser le mimeType natif du recorder 
-        const audioBlob = new Blob(chunks, { type: recorder.mimeType });
+        const audioBlob = new Blob(chunks, { type: recorder!.mimeType });
 
-        if (audioBlob.size > 0) {
-          await sendAudio(audioBlob);
-          stream.getTracks().forEach(track => track.stop());
-
-        } else {
-          console.error("L'enregistrement est vide");
-          stream.getTracks().forEach(track => track.stop());//nouvelle ligne 
-
+        try {
+          if (audioBlob.size > 1000) {
+            await sendAudio(audioBlob);
+          } else {
+            console.warn("Enregistrement trop petit :", audioBlob.size);
+          }
+        } catch (error) {
+          console.error("Erreur sendAudio :", error);
+        } finally {
+          cleanupStream();           // ← Toujours nettoyer
         }
-
-        //stream.getTracks().forEach(track => track.stop());
       };
 
       recorder.start();
-
-      setTimeout(() => {
-        if (recorder.state !== "inactive") {
-          recorder.stop();
-          //setSearchingSong(false);
-        }
-      }, 12000);//ligne s'exécutera après 10 secondes
-
       setMediaRecorder(recorder);
+
+      // Arrêt automatique après 12 secondes
+      timeoutId = setTimeout(() => {
+        if (recorder?.state === "recording") {
+          recorder.stop();
+        }
+      }, 12000);
 
     } catch (err: any) {
       console.error(err);
+      cleanupStream();
+
       if (err.name === "NotAllowedError") {
-
-        //setmicBrowserActiv(false);
-        alert(
-          "Accès au microphone refusé. Veuillez autoriser le microphone pour rechercher une musique."
-        );
-
+        alert("Accès au microphone refusé. Veuillez autoriser le microphone.");
       } else {
-        alert("Une erreur est survenue avec le microphone.");
+        alert("Erreur avec le microphone.");
       }
+      setSearchingSong(false);
+    }
+
+    // ====================== NETTOYAGE ======================
+    function cleanupStream() {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+        timeoutId = null;
+      }
+
+      // Arrêter l'enregistreur
+      if (recorder && recorder.state === "recording") {
+        recorder.stop();
+      }
+
+      // 🔥 FERMETURE FORCÉE DU MICRO (très important sur mobile)
+      if (stream) {
+        stream.getTracks().forEach(track => {
+          track.stop();
+          track.enabled = false;     // Ajout mobile
+        });
+        stream = null;
+      }
+
+      setMediaRecorder(null);
       setSearchingSong(false);
     }
   };
@@ -826,7 +848,7 @@ export default function Home() {
           <p className="">Erreur</p>
         </div>
 
-          {/*Erreur de microphone */}
+        {/*Erreur de microphone */}
         <div className={`messageSearchingMusik flex justify-start 
         h-50 rounded-lg text-lg  absolute cursor-pointer left-10 
         p-5  backdrop-blur-xl flex-col 
@@ -841,7 +863,7 @@ export default function Home() {
           </div>
         </div>
 
-        
+
 
       </div>
     </div>
